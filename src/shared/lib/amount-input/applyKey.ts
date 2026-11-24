@@ -1,21 +1,21 @@
 const MAX_INTEGER_DIGITS = 10
 const MAX_FRACTION_DIGITS = 2
 
-/** Цифра от 0 до 9. */
+/** A digit from 0 to 9. */
 export type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
 
-/** Клавиша экранной клавиатуры суммы: цифра, точка или удаление последнего символа. */
+/** A key of the on-screen amount keypad: a digit, a dot, or deleting the last character. */
 export type AmountKey = Digit | '.' | 'backspace'
 
 /**
- * Применяет нажатие клавиши к введённой сумме.
+ * Applies a key press to the entered amount.
  *
- * Не даёт ввести ведущий ноль, вторую точку, больше 2 знаков после точки
- * и больше 10 цифр в целой части.
+ * Prevents a leading zero, a second dot, more than 2 fraction digits
+ * and more than 10 integer digits.
  *
- * @param amount - текущая сумма строкой, `''` — ничего не введено
- * @param key - нажатая клавиша
- * @returns новая сумма строкой
+ * @param amount - current amount as a string, `''` means nothing entered
+ * @param key - the pressed key
+ * @returns the new amount as a string
  *
  * @example
  * applyKey('0', '5') // '5'
