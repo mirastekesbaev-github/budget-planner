@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budget Planner — iPhone 18 Pro</title>
+    <style>
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        background: #e8e9ed;
+        font: 600 15px system-ui, sans-serif;
+      }
+
+      .phone {
+        box-sizing: content-box;
+        display: flex;
+        flex-direction: column;
+        width: 402px;
+        height: 874px;
+        overflow: hidden;
+        border: 8px solid #202126;
+        border-radius: 58px;
+        background: white;
+        box-shadow: 0 12px 32px #20212638;
+      }
+
+      .status-bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        flex: 0 0 58px;
+        padding: 0 29px;
+      }
+
+      .island {
+        position: absolute;
+        left: 50%;
+        translate: -50% 0;
+        width: 120px;
+        height: 34px;
+        border-radius: 999px;
+        background: #111;
+      }
+
+      .battery {
+        width: 23px;
+        height: 11px;
+        border: 1px solid #777;
+        border-radius: 4px;
+        background: linear-gradient(#111, #111) center / 19px 7px no-repeat;
+      }
+
+      iframe {
+        display: block;
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="status-bar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="island"></span>
+        <span class="battery"></span>
+      </div>
+      <iframe src="./" title="Budget Planner"></iframe>
+    </main>
+    <script>
+      const phone = document.querySelector('.phone')
+
+      function fitPhone() {
+        phone.style.zoom = Math.min(
+          1,
+          (window.innerWidth - 24) / phone.offsetWidth,
+          (window.innerHeight - 24) / phone.offsetHeight,
+        )
+      }
+
+      fitPhone()
+      window.addEventListener('resize', fitPhone)
+    </script>
+  </body>
+</html>

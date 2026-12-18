@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:iphone": "vite --open /device.html",
     "build": "tsc -b && vite build",
     "lint": "eslint . && steiger ./src",
     "preview": "vite preview",
