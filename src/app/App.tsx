@@ -1,5 +1,7 @@
+import { AddTransactionPage } from '@/pages/add-transaction'
+
 function App() {
-  return <h1>Budget Planner</h1>
+  return <AddTransactionPage />
 }
 
 export default App
