@@ -26,9 +26,6 @@ export function PickerField({ label, icon, value, onClick }: PickerFieldProps) {
       <span className={styles.value}>
         {icon}
         <span className={styles.text}>{value}</span>
-        <span className={styles.chevron} aria-hidden="true">
-          ⌄
-        </span>
       </span>
     </>
   )

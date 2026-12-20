@@ -115,9 +115,18 @@ export function AddTransactionPage() {
         type="button"
         className={styles.save}
         disabled={!canSave}
+        aria-label="Сохранить операцию"
         onClick={() => setAmount('')}
       >
-        Сохранить операцию
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M5 12.5l4.5 4.5L19 7.5"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
     </main>
   )

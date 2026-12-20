@@ -14,7 +14,7 @@
   background: var(--color-surface, #fff);
   color: var(--color-text, #18272d);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 400;
   cursor: pointer;
   user-select: none;
   transition: background-color 120ms ease;

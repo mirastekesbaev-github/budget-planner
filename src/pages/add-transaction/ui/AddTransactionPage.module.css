@@ -19,7 +19,7 @@
 
 .amountLabel {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -52,14 +52,20 @@
   max-height: calc(4 * 84px + 3 * var(--keypad-row-gap));
 }
 
+/* A round button with a check mark. */
 .save {
-  height: 49px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 50%;
   background: var(--color-accent);
   color: #fff;
-  font-size: 14px;
-  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 160ms ease,
