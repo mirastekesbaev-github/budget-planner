@@ -1,5 +1,5 @@
 .content {
-  --gap: clamp(12px, 2.9svh, 26px);
+  --gap: clamp(10px, 5svh - 18px, 26px);
 
   display: flex;
   flex: 1;
@@ -45,10 +45,19 @@
 }
 
 .keypad {
-  --keypad-key-height: clamp(44px, 6.5svh, 57px);
-  --keypad-row-gap: clamp(4px, 1.1svh, 10px);
+  /* Keys grow into the free space above the save button, from 40 to 76 px tall. */
+  --keypad-key-height: 1fr;
+  --keypad-row-gap: clamp(6px, 1.2svh, 10px);
 
-  margin-top: auto;
+  display: flex;
+  flex: 1 0 calc(4 * 40px + 3 * var(--keypad-row-gap));
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.keypad > * {
+  flex: 1;
+  max-height: calc(4 * 76px + 3 * var(--keypad-row-gap));
 }
 
 .save {

@@ -1,7 +1,7 @@
 .screen {
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 2.9svh, 26px);
+  gap: clamp(10px, 5svh - 18px, 26px);
   width: 100%;
   max-width: 402px;
   min-height: 100svh;
