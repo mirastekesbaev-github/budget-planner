@@ -21,7 +21,7 @@ export type Account = {
  * Stands in for the user's real accounts until they can be added and stored.
  */
 export const SAMPLE_ACCOUNTS: readonly Account[] = [
-  { id: 'freedom', name: 'Freedom', balance: 248_500, icon: { kind: 'bank', bank: 'freedom' } },
+  { id: 'freedom', name: 'Freedom Bank', balance: 248_500, icon: { kind: 'bank', bank: 'freedom' } },
   { id: 'kaspi', name: 'Kaspi Bank', balance: 36_250, icon: { kind: 'bank', bank: 'kaspi' } },
   { id: 'halyk', name: 'Halyk Bank', balance: 0, icon: { kind: 'bank', bank: 'halyk' } },
   { id: 'bereke', name: 'Bereke Bank', balance: 15_000, icon: { kind: 'bank', bank: 'bereke' } },
