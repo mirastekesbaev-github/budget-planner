@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import styles from './BottomSheet.module.css'
 
 /** Props of {@link BottomSheet}. */
 export type BottomSheetProps = {
+  /** Accessible name of the sheet; it is not shown. */
   title: string
   /** Called when the user taps outside the sheet or presses Escape. */
   onClose: () => void
@@ -18,7 +19,6 @@ export type BottomSheetProps = {
  * {open && <BottomSheet title="Выбрать счёт" onClose={close}>…</BottomSheet>}
  */
 export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
-  const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -46,14 +46,11 @@ export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
         className={styles.panel}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-label={title}
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <span className={styles.handle} aria-hidden="true" />
-        <h2 id={titleId} className={styles.title}>
-          {title}
-        </h2>
         <div className={styles.body}>{children}</div>
       </div>
     </div>

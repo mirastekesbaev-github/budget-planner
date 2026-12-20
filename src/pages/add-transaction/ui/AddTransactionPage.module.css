@@ -7,14 +7,6 @@
   gap: var(--gap);
 }
 
-.title {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 40px;
-}
-
 .amount {
   display: flex;
   flex-direction: column;
@@ -45,7 +37,7 @@
 }
 
 .keypad {
-  /* Keys grow into the free space above the save button, from 40 to 76 px tall. */
+  /* Keys grow into the free space above the save button, from 40 to 84 px tall. */
   --keypad-key-height: 1fr;
   --keypad-row-gap: clamp(6px, 1.2svh, 10px);
 
@@ -57,7 +49,7 @@
 
 .keypad > * {
   flex: 1;
-  max-height: calc(4 * 76px + 3 * var(--keypad-row-gap));
+  max-height: calc(4 * 84px + 3 * var(--keypad-row-gap));
 }
 
 .save {

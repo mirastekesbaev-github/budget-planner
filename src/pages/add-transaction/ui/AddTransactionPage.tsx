@@ -45,8 +45,6 @@ export function AddTransactionPage() {
 
   return (
     <main className={styles.content}>
-      <h1 className={styles.title}>Добавить</h1>
-
       <SegmentedControl
         label="Тип операции"
         options={TRANSACTION_TYPES}

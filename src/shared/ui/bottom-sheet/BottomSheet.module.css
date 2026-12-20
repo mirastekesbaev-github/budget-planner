@@ -33,13 +33,6 @@
   background: #a9bec2;
 }
 
-.title {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 24px;
-  font-weight: 600;
-}
-
 .body {
   display: flex;
   flex-direction: column;
