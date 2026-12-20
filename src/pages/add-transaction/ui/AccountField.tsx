@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react'
 import { BottomSheet } from '@/shared/ui/bottom-sheet'
-import { Monogram } from '@/shared/ui/monogram'
 import { PickerField } from '@/shared/ui/picker-field'
 import { formatBalance, type Account } from '../model/account'
 import styles from './AccountField.module.css'
+import { AccountIcon } from './AccountIcon'
 
 /** Props of {@link AccountField}. */
 export type AccountFieldProps = {
@@ -28,7 +28,7 @@ export function AccountField({ label, accounts, selected, onSelect }: AccountFie
     <>
       <PickerField
         label={label}
-        icon={<Monogram text={selected.initial} tone={selected.tone} />}
+        icon={<AccountIcon account={selected} />}
         value={selected.name}
         onClick={() => setOpen(true)}
       />
@@ -57,7 +57,7 @@ export function AccountField({ label, accounts, selected, onSelect }: AccountFie
                     close()
                   }}
                 >
-                  <Monogram text={account.initial} tone={account.tone} size="large" />
+                  <AccountIcon account={account} size="large" />
                   <span className={styles.details}>
                     <span className={styles.name}>{account.name}</span>
                     <span className={styles.balance}>{formatBalance(account.balance)}</span>

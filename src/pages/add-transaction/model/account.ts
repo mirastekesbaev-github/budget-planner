@@ -1,29 +1,44 @@
+import type { BankId } from '@/shared/ui/bank-icon'
 import type { MonogramTone } from '@/shared/ui/monogram'
 
-/** A place where money is kept: a bank card, cash or a deposit. */
+/** How an account is pictured: its bank's icon, or a coloured letter. */
+export type AccountIcon =
+  | { kind: 'bank'; bank: BankId }
+  | { kind: 'monogram'; initial: string; tone: MonogramTone }
+
+/** A place where money is kept: a bank card, a brokerage account or cash. */
 export type Account = {
   id: string
   name: string
   /** Balance in tenge. */
   balance: number
-  /** Letter shown in the account's monogram. */
-  initial: string
-  tone: MonogramTone
+  icon: AccountIcon
 }
 
 /**
- * Sample accounts from the design mockups.
+ * Sample accounts with made-up balances.
  *
  * Stands in for the user's real accounts until they can be added and stored.
  */
 export const SAMPLE_ACCOUNTS: readonly Account[] = [
-  { id: 'freedom', name: 'Freedom', balance: 248_500, initial: 'F', tone: 'green' },
-  { id: 'kaspi', name: 'Kaspi Bank', balance: 36_250, initial: 'K', tone: 'red' },
-  { id: 'halyk', name: 'Halyk Bank', balance: 0, initial: 'H', tone: 'yellow' },
-  { id: 'cash', name: 'Наличные', balance: 12_000, initial: 'Н', tone: 'gray' },
-  { id: 'vacation', name: 'Депозит на отпуск', balance: 320_000, initial: 'Д', tone: 'yellow' },
-  { id: 'piggy-bank', name: 'Депозит Копилка', balance: 48_500, initial: 'Д', tone: 'green' },
-  { id: 'freedom-deposit', name: 'Депозит Freedom', balance: 100_000, initial: 'Д', tone: 'gray' },
+  { id: 'freedom', name: 'Freedom', balance: 248_500, icon: { kind: 'bank', bank: 'freedom' } },
+  { id: 'kaspi', name: 'Kaspi Bank', balance: 36_250, icon: { kind: 'bank', bank: 'kaspi' } },
+  { id: 'halyk', name: 'Halyk Bank', balance: 0, icon: { kind: 'bank', bank: 'halyk' } },
+  { id: 'bereke', name: 'Bereke Bank', balance: 15_000, icon: { kind: 'bank', bank: 'bereke' } },
+  { id: 'otbasy', name: 'Otbasy Bank', balance: 320_000, icon: { kind: 'bank', bank: 'otbasy' } },
+  {
+    id: 'freedom-broker',
+    name: 'Freedom Broker',
+    balance: 100_000,
+    icon: { kind: 'bank', bank: 'freedom-broker' },
+  },
+  { id: 'binance', name: 'Binance', balance: 48_500, icon: { kind: 'bank', bank: 'binance' } },
+  {
+    id: 'cash',
+    name: 'Наличные',
+    balance: 12_000,
+    icon: { kind: 'monogram', initial: '₸', tone: 'gray' },
+  },
 ]
 
 const balanceFormat = new Intl.NumberFormat('ru-RU', {
