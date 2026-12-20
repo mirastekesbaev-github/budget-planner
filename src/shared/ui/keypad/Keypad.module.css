@@ -1,0 +1,34 @@
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: var(--keypad-key-height, 57px);
+  gap: var(--keypad-row-gap, 10px) 12px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #18272d);
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 120ms ease;
+}
+
+.key:active {
+  background: var(--color-segment-bg, #f0f5f6);
+}
+
+.key:focus-visible {
+  outline: 2px solid var(--color-accent, #007b73);
+  outline-offset: 2px;
+}
+
+.erase {
+  font-size: 20px;
+}

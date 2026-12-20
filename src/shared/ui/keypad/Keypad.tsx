@@ -1,4 +1,5 @@
 import type { AmountKey } from '@/shared/lib/amount-input'
+import styles from './Keypad.module.css'
 
 const KEYS: AmountKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'backspace']
 
@@ -9,22 +10,25 @@ export type KeypadProps = {
 }
 
 /**
- * On-screen keypad for entering an amount: digits, a dot and backspace.
+ * On-screen keypad for entering an amount: digits, a decimal comma and backspace.
+ *
+ * The decimal key shows a comma but reports `'.'`.
  *
  * @example
  * <Keypad onKey={(key) => setAmount((amount) => applyKey(amount, key))} />
  */
 export function Keypad({ onKey }: KeypadProps) {
   return (
-    <div>
+    <div className={styles.keypad}>
       {KEYS.map((key) => (
         <button
           key={key}
           type="button"
-          aria-label={key === 'backspace' ? 'Стереть' : undefined}
+          className={key === 'backspace' ? `${styles.key} ${styles.erase}` : styles.key}
+          aria-label={key === '.' ? 'Запятая' : undefined}
           onClick={() => onKey(key)}
         >
-          {key === 'backspace' ? '⌫' : key}
+          {key === 'backspace' ? 'Стереть' : key === '.' ? ',' : key}
         </button>
       ))}
     </div>

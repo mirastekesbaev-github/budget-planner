@@ -1,0 +1,45 @@
+.monogram {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.small {
+  width: 25px;
+  height: 25px;
+  font-size: 12px;
+}
+
+.large {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+}
+
+.green {
+  background: #d9ebe0;
+  color: #285541;
+}
+
+.red {
+  background: #f4e5e3;
+  color: #813e39;
+}
+
+.yellow {
+  background: #f7edd6;
+  color: #70541e;
+}
+
+.gray {
+  background: #e6ebef;
+  color: #3d5566;
+}
+
+.mint {
+  background: #e1efe1;
+  color: #007b73;
+}

@@ -1,7 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { AddTransactionPage } from './AddTransactionPage'
+
+const amount = () => screen.getByRole('status', { name: 'Сумма' })
+/** Normalises non-breaking spaces so assertions read naturally. */
+const text = (element: HTMLElement) => element.textContent?.replace(/\u00a0/g, ' ')
 
 async function press(...names: string[]) {
   const user = userEvent.setup()
@@ -14,15 +18,15 @@ describe('AddTransactionPage', () => {
   it('shows zero before anything is entered', () => {
     render(<AddTransactionPage />)
 
-    expect(screen.getByRole('status', { name: 'Сумма' })).toHaveTextContent(/^₸ 0$/)
+    expect(text(amount())).toBe('0 ₸')
   })
 
-  it('builds the amount from key presses', async () => {
+  it('builds the amount from key presses with a decimal comma', async () => {
     render(<AddTransactionPage />)
 
-    await press('1', '2', '.', '5')
+    await press('1', '2', '3', '4', 'Запятая', '5')
 
-    expect(screen.getByRole('status', { name: 'Сумма' })).toHaveTextContent(/^₸ 12\.5$/)
+    expect(text(amount())).toBe('1 234,5 ₸')
   })
 
   it('deletes the last character with backspace', async () => {
@@ -30,6 +34,64 @@ describe('AddTransactionPage', () => {
 
     await press('7', '3', 'Стереть')
 
-    expect(screen.getByRole('status', { name: 'Сумма' })).toHaveTextContent(/^₸ 7$/)
+    expect(text(amount())).toBe('7 ₸')
+  })
+
+  it('enables saving only for a positive amount', async () => {
+    render(<AddTransactionPage />)
+    const save = screen.getByRole('button', { name: 'Сохранить операцию' })
+
+    expect(save).toBeDisabled()
+    await press('5')
+    expect(save).toBeEnabled()
+  })
+
+  it('shows the fields of each transaction type', async () => {
+    const user = userEvent.setup()
+    render(<AddTransactionPage />)
+
+    expect(screen.getByRole('button', { name: /Счёт списания/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: 'Доход' }))
+    expect(screen.getByText('Категория')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Куда/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: 'Перевод' }))
+    expect(screen.getByRole('button', { name: /Откуда.*Freedom/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Куда.*Kaspi Bank/ })).toBeInTheDocument()
+  })
+
+  it('picks an account from the sheet', async () => {
+    const user = userEvent.setup()
+    render(<AddTransactionPage />)
+
+    await user.click(screen.getByRole('button', { name: /Счёт списания/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Выбрать счёт' })
+    await user.click(within(sheet).getByRole('radio', { name: /Halyk Bank/ }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Счёт списания.*Halyk Bank/ })).toBeInTheDocument()
+  })
+
+  it('swaps transfer accounts instead of choosing the same one twice', async () => {
+    const user = userEvent.setup()
+    render(<AddTransactionPage />)
+
+    await user.click(screen.getByRole('radio', { name: 'Перевод' }))
+    await user.click(screen.getByRole('button', { name: /Откуда/ }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('radio', { name: /Kaspi Bank/ }))
+
+    expect(screen.getByRole('button', { name: /Откуда.*Kaspi Bank/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Куда.*Freedom/ })).toBeInTheDocument()
+  })
+
+  it('closes the sheet with Escape', async () => {
+    const user = userEvent.setup()
+    render(<AddTransactionPage />)
+
+    await user.click(screen.getByRole('button', { name: /Счёт списания/ }))
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

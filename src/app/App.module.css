@@ -1,0 +1,16 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.9svh, 26px);
+  width: 100%;
+  max-width: 402px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + clamp(12px, 3svh, 40px)) 24px
+    calc(env(safe-area-inset-bottom) + 14px);
+}
+
+.nav {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+}

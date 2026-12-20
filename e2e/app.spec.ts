@@ -7,5 +7,5 @@ test('enters an amount with the keypad', async ({ page }) => {
     await page.getByRole('button', { name, exact: true }).click()
   }
 
-  await expect(page.getByRole('status', { name: 'Сумма' })).toHaveText('₸ 500')
+  await expect(page.getByRole('status', { name: 'Сумма' })).toHaveText('500\u00a0₸')
 })
