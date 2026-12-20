@@ -28,7 +28,3 @@
   outline: 2px solid var(--color-accent, #007b73);
   outline-offset: 2px;
 }
-
-.erase {
-  font-size: 20px;
-}

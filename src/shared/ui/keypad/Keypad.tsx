@@ -1,6 +1,26 @@
 import type { AmountKey } from '@/shared/lib/amount-input'
 import styles from './Keypad.module.css'
 
+/** Backspace icon: a key cap pointing left with a cross. */
+function EraseIcon() {
+  return (
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" />
+      <path d="m11.5 9.5 5 5m0-5-5 5" />
+    </svg>
+  )
+}
+
 const KEYS: AmountKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'backspace']
 
 /** Props of {@link Keypad}. */
@@ -24,11 +44,11 @@ export function Keypad({ onKey }: KeypadProps) {
         <button
           key={key}
           type="button"
-          className={key === 'backspace' ? `${styles.key} ${styles.erase}` : styles.key}
-          aria-label={key === '.' ? 'Запятая' : undefined}
+          className={styles.key}
+          aria-label={key === 'backspace' ? 'Стереть' : key === '.' ? 'Запятая' : undefined}
           onClick={() => onKey(key)}
         >
-          {key === 'backspace' ? 'Стереть' : key === '.' ? ',' : key}
+          {key === 'backspace' ? <EraseIcon /> : key === '.' ? ',' : key}
         </button>
       ))}
     </div>
