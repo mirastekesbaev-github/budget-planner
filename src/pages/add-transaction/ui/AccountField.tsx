@@ -32,47 +32,45 @@ export function AccountField({ label, accounts, selected, onSelect }: AccountFie
         value={selected.name}
         onClick={() => setOpen(true)}
       />
-      {open && (
-        <BottomSheet title="Выбрать счёт" onClose={close}>
-          <button
-            type="button"
-            className={styles.add}
-            disabled
-            title="Добавление счетов появится позже"
-          >
-            + Добавить счёт
-          </button>
-          <div className={styles.list} role="radiogroup" aria-label={label}>
-            {accounts.map((account) => {
-              const isSelected = account.id === selected.id
-              return (
-                <button
-                  key={account.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  className={isSelected ? `${styles.row} ${styles.selected}` : styles.row}
-                  onClick={() => {
-                    onSelect(account)
-                    close()
-                  }}
-                >
-                  <AccountIcon account={account} size="large" />
-                  <span className={styles.details}>
-                    <span className={styles.name}>{account.name}</span>
-                    <span className={styles.balance}>{formatBalance(account.balance)}</span>
+      <BottomSheet open={open} title="Выбрать счёт" onClose={close}>
+        <button
+          type="button"
+          className={styles.add}
+          disabled
+          title="Добавление счетов появится позже"
+        >
+          + Добавить счёт
+        </button>
+        <div className={styles.list} role="radiogroup" aria-label={label}>
+          {accounts.map((account) => {
+            const isSelected = account.id === selected.id
+            return (
+              <button
+                key={account.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                className={isSelected ? `${styles.row} ${styles.selected}` : styles.row}
+                onClick={() => {
+                  onSelect(account)
+                  close()
+                }}
+              >
+                <AccountIcon account={account} size="large" />
+                <span className={styles.details}>
+                  <span className={styles.name}>{account.name}</span>
+                  <span className={styles.balance}>{formatBalance(account.balance)}</span>
+                </span>
+                {isSelected && (
+                  <span className={styles.dot} aria-hidden="true">
+                    ●
                   </span>
-                  {isSelected && (
-                    <span className={styles.dot} aria-hidden="true">
-                      ●
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </BottomSheet>
-      )}
+                )}
+              </button>
+            )
+          })}
+        </div>
+      </BottomSheet>
     </>
   )
 }
