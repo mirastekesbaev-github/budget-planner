@@ -6,11 +6,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: max(12px, env(safe-area-inset-top)) 12px 0;
-  /*
-   * The top pixel row stays clear. iOS Safari tints the status bar to match fixed layers that
-   * touch the top edge, with its own lagging animation; a clear edge keeps the status bar out of it.
-   */
-  background: linear-gradient(to bottom, transparent 1px, var(--color-backdrop) 1px);
+  background: var(--color-backdrop);
   animation: fade-in 200ms ease-out;
 }
 
