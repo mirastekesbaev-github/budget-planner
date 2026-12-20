@@ -37,6 +37,14 @@
         padding: 0 29px;
       }
 
+      /* Copies the app's modal dimming, which cannot reach outside the iframe. */
+      .status-dim {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+
       .island {
         position: absolute;
         left: 50%;
@@ -68,6 +76,7 @@
     <main class="phone">
       <div class="status-bar" aria-hidden="true">
         <span>9:41</span>
+        <span class="status-dim"></span>
         <span class="island"></span>
         <span class="battery"></span>
       </div>
@@ -86,6 +95,23 @@
 
       fitPhone()
       window.addEventListener('resize', fitPhone)
+
+      const statusDim = document.querySelector('.status-dim')
+      const frame = document.querySelector('iframe')
+
+      function mirrorDimming() {
+        const backdrop = frame.contentDocument?.querySelector('[role=dialog]')?.parentElement
+        if (backdrop) {
+          const style = frame.contentWindow.getComputedStyle(backdrop)
+          statusDim.style.background = style.backgroundColor
+          statusDim.style.opacity = style.opacity
+        } else {
+          statusDim.style.opacity = 0
+        }
+        requestAnimationFrame(mirrorDimming)
+      }
+
+      requestAnimationFrame(mirrorDimming)
     </script>
   </body>
 </html>

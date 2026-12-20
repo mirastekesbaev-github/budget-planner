@@ -94,7 +94,8 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
     panel.style.animation = 'none'
     backdrop.style.animation = 'none'
     panel.style.transition = `transform ${transition}`
-    backdrop.style.transition = `opacity ${transition}`
+    // Same length as the slide, but the dimming holds on and fades mostly at the end.
+    backdrop.style.transition = `opacity ${EXIT_MS}ms cubic-bezier(0.8, 0, 1, 1)`
     panel.style.transform = 'translateY(100%)'
     backdrop.style.opacity = '0'
     const timer = window.setTimeout(() => onClosedRef.current(), EXIT_MS + 40)
