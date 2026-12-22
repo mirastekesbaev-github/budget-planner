@@ -51,7 +51,6 @@ type SheetProps = Omit<BottomSheetProps, 'open'> & {
 }
 
 function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
-  const backdropRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
@@ -84,20 +83,15 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
   useEffect(() => {
     if (!closing) return
     const panel = panelRef.current
-    const backdrop = backdropRef.current
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (!panel || !backdrop || reduced) {
+    if (!panel || reduced) {
       onClosedRef.current()
       return
     }
     const transition = `${EXIT_MS}ms cubic-bezier(0.4, 0, 1, 1)`
     panel.style.animation = 'none'
-    backdrop.style.animation = 'none'
     panel.style.transition = `transform ${transition}`
-    // Same length as the slide, but the dimming holds on and fades mostly at the end.
-    backdrop.style.transition = `opacity ${EXIT_MS}ms cubic-bezier(0.8, 0, 1, 1)`
     panel.style.transform = 'translateY(100%)'
-    backdrop.style.opacity = '0'
     const timer = window.setTimeout(() => onClosedRef.current(), EXIT_MS + 40)
     return () => window.clearTimeout(timer)
   }, [closing])
@@ -105,9 +99,8 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
   // Swipe down to close. Touch events, not pointer events: iOS cancels pointers once it scrolls.
   useEffect(() => {
     const panel = panelRef.current
-    const backdrop = backdropRef.current
     const body = bodyRef.current
-    if (!panel || !backdrop || !body) return
+    if (!panel || !body) return
 
     let startY = 0
     let startX = 0
@@ -118,7 +111,6 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
 
     const setOffset = (offset: number) => {
       panel.style.transform = offset ? `translateY(${offset}px)` : ''
-      backdrop.style.opacity = offset ? String(Math.max(0, 1 - offset / panel.offsetHeight)) : ''
     }
 
     const onTouchStart = (event: TouchEvent) => {
@@ -130,9 +122,7 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
       speed = 0
       state = 'pending'
       panel.style.transition = 'none'
-      backdrop.style.transition = 'none'
       panel.style.animation = 'none'
-      backdrop.style.animation = 'none'
     }
 
     const onTouchMove = (event: TouchEvent) => {
@@ -170,7 +160,6 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
       }
       const transition = '220ms cubic-bezier(0.2, 0.8, 0.2, 1)'
       panel.style.transition = `transform ${transition}`
-      backdrop.style.transition = `opacity ${transition}`
       setOffset(0)
     }
 
@@ -187,7 +176,7 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
   }, [])
 
   return (
-    <div ref={backdropRef} className={styles.backdrop} onClick={() => onCloseRef.current()}>
+    <div className={styles.backdrop} onClick={() => onCloseRef.current()}>
       <div
         ref={panelRef}
         className={styles.panel}
