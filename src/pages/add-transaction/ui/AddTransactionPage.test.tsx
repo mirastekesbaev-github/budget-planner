@@ -95,7 +95,7 @@ describe('AddTransactionPage', () => {
 
     await openSheet()
     expect(screen.getByText('Сегодня')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Дата'), { target: { value: '2020-03-08' } })
+    fireEvent.change(screen.getByLabelText(/^Дата/), { target: { value: '2020-03-08' } })
     await user.type(screen.getByLabelText('Комментарий'), 'Цветы')
     await user.click(screen.getByRole('radio', { name: 'Подарки' }))
 
@@ -108,6 +108,23 @@ describe('AddTransactionPage', () => {
     await openSheet()
     expect(screen.getByText('Сегодня')).toBeInTheDocument()
     expect(screen.getByLabelText('Комментарий')).toHaveValue('')
+  })
+
+  it('goes back to today when the calendar is reset', async () => {
+    const user = userEvent.setup()
+    render(<AddTransactionPage />)
+    await user.click(screen.getByRole('button', { name: /Категория/ }))
+    const input = screen.getByLabelText<HTMLInputElement>(/^Дата/)
+
+    fireEvent.change(input, { target: { value: '2020-03-08' } })
+    fireEvent.blur(input)
+    expect(screen.getByText(/8 марта 2020/)).toBeInTheDocument()
+    // iOS resets to the value the input opens with; it must be empty to mean today.
+    expect(input.value).toBe('')
+
+    fireEvent.change(input, { target: { value: '2020-03-09' } })
+    fireEvent.change(input, { target: { value: '' } })
+    expect(screen.getByText('Сегодня')).toBeInTheDocument()
   })
 
   it('swaps transfer accounts instead of choosing the same one twice', async () => {

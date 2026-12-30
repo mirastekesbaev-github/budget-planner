@@ -3,6 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  /* With the 4 px inside a cell it makes 10 px to the icons, like between the fields above. */
   padding-bottom: 6px;
   background: var(--color-surface);
 }

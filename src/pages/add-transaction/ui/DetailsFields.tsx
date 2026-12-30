@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { formatDay, toDay } from '../model/day'
 import styles from './DetailsFields.module.css'
 
@@ -17,24 +18,45 @@ export type DetailsFieldsProps = {
  * <DetailsFields day={day} onDayChange={setDay} comment={comment} onCommentChange={setComment} />
  */
 export function DetailsFields({ day, onDayChange, comment, onCommentChange }: DetailsFieldsProps) {
+  const dayInputRef = useRef<HTMLInputElement>(null)
   const today = toDay(new Date())
-  const shownDay = day ?? today
+  const dayText = formatDay(day ?? today, today)
 
   return (
     <div className={styles.fields}>
       <div className={styles.day}>
-        <span aria-hidden="true">{formatDay(shownDay, today)}</span>
-        {/* Invisible but on top, so that a tap opens the calendar of the system. */}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span aria-hidden="true">{dayText}</span>
+        {/*
+          Invisible but on top of the button: iOS opens its calendar only from a tap on the input.
+
+          The input is kept empty while the calendar is closed. «Сбросить» in iOS returns the
+          calendar to the value the input had when it opened, and only for an empty one that is
+          today. So the calendar always opens on today, and the button always shows its day.
+        */}
         <input
+          ref={dayInputRef}
           type="date"
           className={styles.dayInput}
-          aria-label="Дата"
-          value={shownDay}
+          aria-label={`Дата: ${dayText}`}
           onChange={(event) => {
             const { value } = event.target
             onDayChange(value === '' || value === today ? null : value)
           }}
+          onBlur={() => {
+            if (dayInputRef.current) dayInputRef.current.value = ''
+          }}
           onClick={(event) => {
+            // With a mouse only the input's tiny icon opens the calendar; a tap opens it anyway.
+            if (!window.matchMedia?.('(pointer: fine)').matches) return
             try {
               event.currentTarget.showPicker?.()
             } catch {
@@ -45,17 +67,13 @@ export function DetailsFields({ day, onDayChange, comment, onCommentChange }: De
       </div>
       <label className={styles.comment}>
         <span className={styles.commentLabel}>Комментарий</span>
-        <input
-          type="text"
+        <textarea
           className={styles.commentInput}
+          rows={2}
           placeholder="Добавить комментарий"
           autoComplete="off"
-          enterKeyHint="done"
           value={comment}
           onChange={(event) => onCommentChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
-          }}
         />
       </label>
     </div>

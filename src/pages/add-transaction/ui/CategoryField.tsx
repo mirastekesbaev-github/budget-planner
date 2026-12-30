@@ -34,24 +34,26 @@ export function CategoryField({ categories, selected, onSelect, children }: Cate
         onClick={() => setOpen(true)}
       />
       <BottomSheet open={open} title="Выбрать категорию" size="medium" onClose={close}>
-        {children && <div className={styles.top}>{children}</div>}
-        <div className={styles.grid} role="radiogroup" aria-label="Категория">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              role="radio"
-              aria-checked={category.id === selected?.id}
-              className={styles.cell}
-              onClick={() => {
-                onSelect(category)
-                close()
-              }}
-            >
-              <CategoryIcon icon={category.id} size="large" />
-              <span className={styles.name}>{category.name}</span>
-            </button>
-          ))}
+        <div>
+          {children && <div className={styles.top}>{children}</div>}
+          <div className={styles.grid} role="radiogroup" aria-label="Категория">
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                role="radio"
+                aria-checked={category.id === selected?.id}
+                className={styles.cell}
+                onClick={() => {
+                  onSelect(category)
+                  close()
+                }}
+              >
+                <CategoryIcon icon={category.id} size="large" />
+                <span className={styles.name}>{category.name}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </BottomSheet>
     </>
