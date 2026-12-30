@@ -1,0 +1,15 @@
+.icon {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 27%;
+}
+
+.small {
+  width: 25px;
+  height: 25px;
+}
+
+.large {
+  width: 44px;
+  height: 44px;
+}

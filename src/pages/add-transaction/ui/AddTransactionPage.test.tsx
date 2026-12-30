@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { AddTransactionPage } from './AddTransactionPage'
@@ -71,6 +71,43 @@ describe('AddTransactionPage', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Счёт списания.*Halyk Bank/ })).toBeInTheDocument()
+  })
+
+  it('picks an expense category from the sheet and forgets it after saving', async () => {
+    const user = userEvent.setup()
+    render(<AddTransactionPage />)
+
+    await user.click(screen.getByRole('button', { name: /Категория.*Выбрать/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Выбрать категорию' })
+    await user.click(within(sheet).getByRole('radio', { name: 'Продукты' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Категория.*Продукты/ })).toBeInTheDocument()
+
+    await press('5', 'Сохранить операцию')
+    expect(screen.getByRole('button', { name: /Категория.*Выбрать/ })).toBeInTheDocument()
+  })
+
+  it('keeps the day and comment of an expense until it is saved', async () => {
+    const user = userEvent.setup()
+    render(<AddTransactionPage />)
+    const openSheet = () => user.click(screen.getByRole('button', { name: /Категория/ }))
+
+    await openSheet()
+    expect(screen.getByText('Сегодня')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Дата'), { target: { value: '2020-03-08' } })
+    await user.type(screen.getByLabelText('Комментарий'), 'Цветы')
+    await user.click(screen.getByRole('radio', { name: 'Подарки' }))
+
+    await openSheet()
+    expect(screen.getByText(/8 марта 2020/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Комментарий')).toHaveValue('Цветы')
+    await user.keyboard('{Escape}')
+
+    await press('5', 'Сохранить операцию')
+    await openSheet()
+    expect(screen.getByText('Сегодня')).toBeInTheDocument()
+    expect(screen.getByLabelText('Комментарий')).toHaveValue('')
   })
 
   it('swaps transfer accounts instead of choosing the same one twice', async () => {

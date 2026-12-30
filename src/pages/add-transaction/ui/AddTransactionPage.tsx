@@ -5,8 +5,11 @@ import { Monogram } from '@/shared/ui/monogram'
 import { PickerField } from '@/shared/ui/picker-field'
 import { SegmentedControl, type SegmentedOption } from '@/shared/ui/segmented-control'
 import { SAMPLE_ACCOUNTS, type Account } from '../model/account'
+import { EXPENSE_CATEGORIES, type Category } from '../model/category'
 import { AccountField } from './AccountField'
 import styles from './AddTransactionPage.module.css'
+import { CategoryField } from './CategoryField'
+import { DetailsFields } from './DetailsFields'
 
 type TransactionType = 'expense' | 'income' | 'transfer'
 
@@ -29,6 +32,9 @@ export function AddTransactionPage() {
   const [amount, setAmount] = useState('')
   const [account, setAccount] = useState<Account>(SAMPLE_ACCOUNTS[0])
   const [transferTo, setTransferTo] = useState<Account>(SAMPLE_ACCOUNTS[1])
+  const [category, setCategory] = useState<Category | null>(null)
+  const [day, setDay] = useState<string | null>(null)
+  const [comment, setComment] = useState('')
 
   const amountText = `${formatAmount(amount)}\u00a0₸`
   const canSave = isPositiveAmount(amount)
@@ -67,12 +73,26 @@ export function AddTransactionPage() {
 
       <div className={styles.fields}>
         {type === 'expense' && (
-          <AccountField
-            label="Счёт списания"
-            accounts={SAMPLE_ACCOUNTS}
-            selected={account}
-            onSelect={setAccount}
-          />
+          <>
+            <AccountField
+              label="Счёт списания"
+              accounts={SAMPLE_ACCOUNTS}
+              selected={account}
+              onSelect={setAccount}
+            />
+            <CategoryField
+              categories={EXPENSE_CATEGORIES}
+              selected={category}
+              onSelect={setCategory}
+            >
+              <DetailsFields
+                day={day}
+                onDayChange={setDay}
+                comment={comment}
+                onCommentChange={setComment}
+              />
+            </CategoryField>
+          </>
         )}
         {type === 'income' && (
           <>
@@ -116,7 +136,12 @@ export function AddTransactionPage() {
         className={styles.save}
         disabled={!canSave}
         aria-label="Сохранить операцию"
-        onClick={() => setAmount('')}
+        onClick={() => {
+          setAmount('')
+          setCategory(null)
+          setDay(null)
+          setComment('')
+        }}
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path

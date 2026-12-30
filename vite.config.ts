@@ -9,6 +9,10 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  build: {
+    // Category icons load when the picker opens instead of growing the main script.
+    assetsInlineLimit: (file) => (file.endsWith('.webp') ? false : undefined),
+  },
   test: {
     projects: [
       {

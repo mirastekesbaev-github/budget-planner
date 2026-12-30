@@ -14,6 +14,11 @@ export type BottomSheetProps = {
   open: boolean
   /** Accessible name of the sheet; it is not shown. */
   title: string
+  /**
+   * How tall the sheet may grow before its content scrolls: `full` is the whole screen,
+   * `medium` leaves the top of the page visible.
+   */
+  size?: 'full' | 'medium'
   /** Called when the user taps outside, swipes the sheet down or presses Escape. */
   onClose: () => void
   children: ReactNode
@@ -26,7 +31,7 @@ export type BottomSheetProps = {
  * @example
  * <BottomSheet open={open} title="Выбрать счёт" onClose={close}>…</BottomSheet>
  */
-export function BottomSheet({ open, title, onClose, children }: BottomSheetProps) {
+export function BottomSheet({ open, title, size = 'full', onClose, children }: BottomSheetProps) {
   const [shown, setShown] = useState(open)
   if (open && !shown) setShown(true)
 
@@ -35,6 +40,7 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
     <Sheet
       closing={!open}
       title={title}
+      size={size}
       onClose={onClose}
       onClosed={() => {
         setShown(false)
@@ -45,12 +51,12 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
   )
 }
 
-type SheetProps = Omit<BottomSheetProps, 'open'> & {
+type SheetProps = Required<Omit<BottomSheetProps, 'open'>> & {
   closing: boolean
   onClosed: () => void
 }
 
-function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
+function Sheet({ closing, title, size, onClose, onClosed, children }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
@@ -179,7 +185,7 @@ function Sheet({ closing, title, onClose, onClosed, children }: SheetProps) {
     <div className={styles.backdrop} onClick={() => onCloseRef.current()}>
       <div
         ref={panelRef}
-        className={styles.panel}
+        className={size === 'medium' ? `${styles.panel} ${styles.medium}` : styles.panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
