@@ -1,6 +1,5 @@
 .nav {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   gap: 4px;
   height: 60px;
   padding: 5px;
@@ -21,13 +20,14 @@
 
 .item {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   align-items: center;
   justify-content: center;
   min-width: 0;
   height: 50px;
-  padding: 0 1px;
+  padding: 0 1px 4px;
   border: 0;
   border-radius: 25px;
   background: transparent;
@@ -46,8 +46,19 @@
 }
 
 .current {
+  flex: 0 0 clamp(44px, calc(100% - 212px), 80px);
   background: rgba(207, 240, 235, 0.68);
   color: var(--color-accent);
+}
+
+@media (max-width: 359px) {
+  .item {
+    font-size: clamp(8px, 2.4vw, 10px);
+  }
+
+  .current {
+    border-radius: 16px;
+  }
 }
 
 .nav.solid {

@@ -51,8 +51,10 @@ const SECTIONS: readonly { id: Section; label: string; icon: ReactNode }[] = [
     label: 'Лимиты',
     icon: (
       <Icon>
-        <path d="M12 3a9 9 0 1 0 9 9h-9z" />
-        <path d="M15 3.5a8 8 0 0 1 5.5 5.5H15z" />
+        <g transform="rotate(-90 12 12)" strokeLinecap="butt">
+          <circle cx="12" cy="12" r="8.4" pathLength="100" strokeDasharray="68.6 31.4" strokeDashoffset="-2.2" />
+          <circle cx="12" cy="12" r="8.4" pathLength="100" strokeDasharray="23 77" strokeDashoffset="-74.8" opacity="0.35" />
+        </g>
       </Icon>
     ),
   },
