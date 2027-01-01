@@ -10,7 +10,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   build: {
-    // Category icons load when the picker opens instead of growing the main script.
+    // Keep category pictures cacheable as separate assets.
     assetsInlineLimit: (file) => (file.endsWith('.webp') ? false : undefined),
   },
   test: {

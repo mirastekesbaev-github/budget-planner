@@ -10,6 +10,27 @@ test('enters an amount with the keypad', async ({ page }) => {
   await expect(page.getByRole('status', { name: 'Сумма' })).toHaveText('500\u00a0₸')
 })
 
+test('preloads category icons while the keypad remains usable', async ({ page }) => {
+  const icon = /\/groceries(?:-[^/.]+)?\.webp$/
+  let releaseImage!: () => void
+  const imagePending = new Promise<void>(resolve => { releaseImage = resolve })
+  await page.route(icon, async route => {
+    await imagePending
+    await route.continue()
+  })
+
+  try {
+    const request = page.waitForRequest(icon)
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await request
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.getByRole('button', { name: '5', exact: true }).click()
+    await expect(page.getByRole('status', { name: 'Сумма' })).toHaveText('5\u00a0₸')
+  } finally {
+    releaseImage()
+  }
+})
+
 test('keeps an account, its balance and the expense after a reload', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Счета', exact: true }).click()
