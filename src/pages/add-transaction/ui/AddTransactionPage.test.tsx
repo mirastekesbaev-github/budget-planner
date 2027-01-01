@@ -37,13 +37,13 @@ describe('AddTransactionPage', () => {
     expect(text(amount())).toBe('7 ₸')
   })
 
-  it('enables saving only for a positive amount', async () => {
+  it('keeps saving disabled after entering only the expense amount', async () => {
     render(<AddTransactionPage />)
     const save = screen.getByRole('button', { name: 'Сохранить операцию' })
 
     expect(save).toBeDisabled()
     await press('5')
-    expect(save).toBeEnabled()
+    expect(save).toBeDisabled()
   })
 
   it('shows the fields of each transaction type', async () => {
@@ -73,18 +73,29 @@ describe('AddTransactionPage', () => {
     expect(screen.getByRole('button', { name: /Счёт списания.*Halyk Bank/ })).toBeInTheDocument()
   })
 
-  it('picks an expense category from the sheet and forgets it after saving', async () => {
+  it('waits for the whole comment when the expense category is picked first', async () => {
     const user = userEvent.setup()
     render(<AddTransactionPage />)
 
+    await press('5')
     await user.click(screen.getByRole('button', { name: /Категория.*Выбрать/ }))
     const sheet = screen.getByRole('dialog', { name: 'Выбрать категорию' })
     await user.click(within(sheet).getByRole('radio', { name: 'Продукты' }))
+    expect(sheet).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Сохранить операцию' })).toBeDisabled()
+
+    const comment = within(sheet).getByLabelText('Комментарий')
+    await user.type(comment, '  {Enter}')
+    expect(sheet).toBeInTheDocument()
+    await user.type(comment, 'Хлеб и молоко')
+    expect(sheet).toBeInTheDocument()
+    expect(comment).toHaveValue('  Хлеб и молоко')
+    await user.keyboard('{Enter}')
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Категория.*Продукты/ })).toBeInTheDocument()
 
-    await press('5', 'Сохранить операцию')
+    await press('Сохранить операцию', '5')
     expect(screen.getByRole('button', { name: /Категория.*Выбрать/ })).toBeInTheDocument()
   })
 
@@ -93,18 +104,20 @@ describe('AddTransactionPage', () => {
     render(<AddTransactionPage />)
     const openSheet = () => user.click(screen.getByRole('button', { name: /Категория/ }))
 
+    await press('5')
     await openSheet()
     expect(screen.getByText('Сегодня')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText(/^Дата/), { target: { value: '2020-03-08' } })
     await user.type(screen.getByLabelText('Комментарий'), 'Цветы')
     await user.click(screen.getByRole('radio', { name: 'Подарки' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await openSheet()
     expect(screen.getByText(/8 марта 2020/)).toBeInTheDocument()
     expect(screen.getByLabelText('Комментарий')).toHaveValue('Цветы')
     await user.keyboard('{Escape}')
 
-    await press('5', 'Сохранить операцию')
+    await press('Сохранить операцию', '5')
     await openSheet()
     expect(screen.getByText('Сегодня')).toBeInTheDocument()
     expect(screen.getByLabelText('Комментарий')).toHaveValue('')
@@ -113,6 +126,7 @@ describe('AddTransactionPage', () => {
   it('goes back to today when the calendar is reset', async () => {
     const user = userEvent.setup()
     render(<AddTransactionPage />)
+    await press('5')
     await user.click(screen.getByRole('button', { name: /Категория/ }))
     const input = screen.getByLabelText<HTMLInputElement>(/^Дата/)
 

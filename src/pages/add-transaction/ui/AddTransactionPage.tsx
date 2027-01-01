@@ -51,6 +51,7 @@ export function AddTransactionPage({
   const [transferToId, setTransferToId] = useState<string>()
   const [expenseCategoryId, setExpenseCategoryId] = useState<string>()
   const [incomeCategoryId, setIncomeCategoryId] = useState<string>()
+  const [openCategoryType, setOpenCategoryType] = useState<'expense' | 'income' | null>(null)
   const [day, setDay] = useState<string | null>(null)
   const [comment, setComment] = useState('')
   const [saving, setSaving] = useState(false)
@@ -66,7 +67,11 @@ export function AddTransactionPage({
   const transferTo = destinations.find(item => item.id === transferToId && item.id !== account?.id)
     ?? destinations.find(item => item.id !== account?.id)
   const amountText = withCurrency(formatAmount(amount, language), account?.currency ?? defaultCurrency, language)
-  const canSave = Boolean(account && isPositiveAmount(amount) && (type !== 'transfer' || transferTo))
+  const hasAmount = isPositiveAmount(amount)
+  const expenseComment = comment.trim()
+  const canSave = Boolean(account && hasAmount && (type !== 'transfer' || transferTo)
+    && (type !== 'expense' || (expenseCategory && expenseComment && openCategoryType !== 'expense')))
+  const closeCategory = () => setOpenCategoryType(null)
 
   /** Picking the same account on both sides of a transfer swaps them instead. */
   const selectTransferFrom = (next: Account) => {
@@ -92,7 +97,7 @@ export function AddTransactionPage({
           amountMinor,
           date: (type === 'expense' ? day : null) ?? toDay(new Date()),
           label: category?.name ?? (type === 'expense' ? 'Расход' : 'Доход'),
-          comment: type === 'expense' ? comment : '',
+          comment: type === 'expense' ? expenseComment : '',
           categoryId: category?.id,
         })
       }
@@ -141,13 +146,22 @@ export function AddTransactionPage({
             <CategoryField
               categories={expenseCategories}
               selected={expenseCategory}
-              onSelect={item => setExpenseCategoryId(item.id)}
+              open={openCategoryType === 'expense'}
+              onOpen={hasAmount ? () => setOpenCategoryType('expense') : undefined}
+              onClose={closeCategory}
+              onSelect={item => {
+                setExpenseCategoryId(item.id)
+                if (expenseComment) closeCategory()
+              }}
             >
               <DetailsFields
                 day={day}
                 onDayChange={setDay}
                 comment={comment}
                 onCommentChange={setComment}
+                onCommentDone={() => {
+                  if (expenseCategory && expenseComment) closeCategory()
+                }}
               />
             </CategoryField>
           </>
@@ -157,7 +171,13 @@ export function AddTransactionPage({
             <CategoryField
               categories={incomeCategories}
               selected={incomeCategory}
-              onSelect={item => setIncomeCategoryId(item.id)}
+              open={openCategoryType === 'income'}
+              onOpen={() => setOpenCategoryType('income')}
+              onClose={closeCategory}
+              onSelect={item => {
+                setIncomeCategoryId(item.id)
+                closeCategory()
+              }}
             />
             <AccountField
               label={t('Куда')}
