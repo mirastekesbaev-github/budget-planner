@@ -11,16 +11,15 @@ export type DetailsFieldsProps = {
   onDayChange: (day: string | null) => void
   comment: string
   onCommentChange: (comment: string) => void
-  onCommentDone: () => void
 }
 
 /**
  * The day of an operation, picked in the phone's own calendar, and a comment to it.
  *
  * @example
- * <DetailsFields day={day} onDayChange={setDay} comment={comment} onCommentChange={setComment} onCommentDone={closeIfComplete} />
+ * <DetailsFields day={day} onDayChange={setDay} comment={comment} onCommentChange={setComment} />
  */
-export function DetailsFields({ day, onDayChange, comment, onCommentChange, onCommentDone }: DetailsFieldsProps) {
+export function DetailsFields({ day, onDayChange, comment, onCommentChange }: DetailsFieldsProps) {
   const { language, t } = useI18n()
   const dayInputRef = useRef<HTMLInputElement>(null)
   const today = toDay(new Date())
@@ -67,16 +66,13 @@ export function DetailsFields({ day, onDayChange, comment, onCommentChange, onCo
         <span className={styles.commentLabel}>{t('Комментарий')}</span>
         <textarea
           className={styles.commentInput}
-          rows={2}
+          rows={3}
           placeholder={t('Добавить комментарий')}
           autoComplete="off"
           enterKeyHint="done"
           required
           value={comment}
           onChange={(event) => onCommentChange(event.target.value)}
-          onBlur={(event) => {
-            if (!event.relatedTarget?.closest('[role="dialog"]')) onCommentDone()
-          }}
           onKeyDown={(event) => {
             if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
             event.preventDefault()

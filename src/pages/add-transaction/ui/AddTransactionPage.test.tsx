@@ -73,24 +73,27 @@ describe('AddTransactionPage', () => {
     expect(screen.getByRole('button', { name: /Счёт списания.*Halyk Bank/ })).toBeInTheDocument()
   })
 
-  it('waits for the whole comment when the expense category is picked first', async () => {
+  it('requires a comment before allowing the expense category to be picked', async () => {
     const user = userEvent.setup()
     render(<AddTransactionPage />)
 
     await press('5')
     await user.click(screen.getByRole('button', { name: /Категория.*Выбрать/ }))
     const sheet = screen.getByRole('dialog', { name: 'Выбрать категорию' })
-    await user.click(within(sheet).getByRole('radio', { name: 'Продукты' }))
-    expect(sheet).toBeInTheDocument()
+    const groceries = within(sheet).getByRole('radio', { name: 'Продукты' })
+    expect(groceries).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Сохранить операцию' })).toBeDisabled()
 
     const comment = within(sheet).getByLabelText('Комментарий')
-    await user.type(comment, '  {Enter}')
-    expect(sheet).toBeInTheDocument()
+    expect(comment).toHaveAttribute('rows', '3')
+    await user.type(comment, '  ')
+    expect(groceries).toBeDisabled()
     await user.type(comment, 'Хлеб и молоко')
-    expect(sheet).toBeInTheDocument()
-    expect(comment).toHaveValue('  Хлеб и молоко')
-    await user.keyboard('{Enter}')
+    expect(groceries).toBeEnabled()
+    await user.clear(comment)
+    expect(groceries).toBeDisabled()
+    await user.type(comment, 'Хлеб и молоко')
+    await user.click(groceries)
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Категория.*Продукты/ })).toBeInTheDocument()

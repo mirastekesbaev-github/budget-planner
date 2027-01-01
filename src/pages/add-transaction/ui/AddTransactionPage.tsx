@@ -149,9 +149,10 @@ export function AddTransactionPage({
               open={openCategoryType === 'expense'}
               onOpen={hasAmount ? () => setOpenCategoryType('expense') : undefined}
               onClose={closeCategory}
+              selectionDisabled={!expenseComment}
               onSelect={item => {
                 setExpenseCategoryId(item.id)
-                if (expenseComment) closeCategory()
+                closeCategory()
               }}
             >
               <DetailsFields
@@ -159,9 +160,6 @@ export function AddTransactionPage({
                 onDayChange={setDay}
                 comment={comment}
                 onCommentChange={setComment}
-                onCommentDone={() => {
-                  if (expenseCategory && expenseComment) closeCategory()
-                }}
               />
             </CategoryField>
           </>

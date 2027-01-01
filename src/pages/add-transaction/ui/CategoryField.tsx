@@ -15,12 +15,15 @@ export type CategoryFieldProps = {
   onOpen?: () => void
   onClose: () => void
   onSelect: (category: Category) => void
+  selectionDisabled?: boolean
   /** Shown above the grid; stays in place while the grid scrolls. */
   children?: ReactNode
 }
 
 /** Shows the chosen category and its picker. */
-export function CategoryField({ categories, selected, open, onOpen, onClose, onSelect, children }: CategoryFieldProps) {
+export function CategoryField({
+  categories, selected, open, onOpen, onClose, onSelect, selectionDisabled, children,
+}: CategoryFieldProps) {
   const { t } = useI18n()
 
   return (
@@ -41,6 +44,7 @@ export function CategoryField({ categories, selected, open, onOpen, onClose, onS
                 type="button"
                 role="radio"
                 aria-checked={category.id === selected?.id}
+                disabled={selectionDisabled}
                 className={styles.cell}
                 onClick={() => onSelect(category)}
               >

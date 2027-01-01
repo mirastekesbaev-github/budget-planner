@@ -27,12 +27,17 @@
   transition: background-color 120ms ease;
 }
 
-.cell:active {
+.cell:active:not(:disabled) {
   background: var(--color-surface-muted);
 }
 
-.cell[aria-checked='true'] {
-  background: var(--color-accent-soft);
+.cell:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cell[aria-checked='true'] .name {
+  color: var(--color-accent);
 }
 
 .cell:focus-visible {
