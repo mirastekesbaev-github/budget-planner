@@ -3,8 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  /* With the 4 px inside a cell it makes 10 px to the icons, like between the fields above. */
-  padding-bottom: 6px;
+  padding-bottom: 14px;
   background: var(--color-surface);
 }
 
@@ -20,7 +19,7 @@
   align-items: center;
   gap: 6px;
   min-height: 86px;
-  padding: 4px 0;
+  padding: 0;
   border: 0;
   border-radius: 14px;
   background: none;

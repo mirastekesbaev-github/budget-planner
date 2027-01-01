@@ -45,14 +45,9 @@
   overscroll-behavior: contain;
 }
 
-/* The content runs to the very edge of the screen, so a cut-off row shows there is more below. */
-.medium {
-  max-height: 62svh;
-  padding-bottom: 0;
-}
-
-.medium .body {
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
+/* Match the height of the original account picker, including the bottom inset. */
+.picker {
+  height: calc(639px + max(14px, env(safe-area-inset-bottom)));
 }
 
 @keyframes slide-up {

@@ -1,17 +1,19 @@
+import { useI18n } from '@/shared/lib/i18n'
 import { useCallback, useState } from 'react'
+import { AccountIcon, accountName, formatMoney, type Account } from '@/entities/accounts'
 import { BottomSheet } from '@/shared/ui/bottom-sheet'
 import { PickerField } from '@/shared/ui/picker-field'
-import { formatBalance, type Account } from '../model/account'
 import styles from './AccountField.module.css'
-import { AccountIcon } from './AccountIcon'
+import drawerStyles from './DrawerAction.module.css'
 
 /** Props of {@link AccountField}. */
 export type AccountFieldProps = {
   /** Caption of the field, e.g. «Счёт списания» or «Куда». */
   label: string
   accounts: readonly Account[]
-  selected: Account
+  selected?: Account
   onSelect: (account: Account) => void
+  onAddAccount?: () => void
 }
 
 /**
@@ -20,7 +22,8 @@ export type AccountFieldProps = {
  * @example
  * <AccountField label="Откуда" accounts={accounts} selected={from} onSelect={setFrom} />
  */
-export function AccountField({ label, accounts, selected, onSelect }: AccountFieldProps) {
+export function AccountField({ label, accounts, selected, onSelect, onAddAccount }: AccountFieldProps) {
+  const { language, t } = useI18n()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
 
@@ -28,22 +31,28 @@ export function AccountField({ label, accounts, selected, onSelect }: AccountFie
     <>
       <PickerField
         label={label}
-        icon={<AccountIcon account={selected} />}
-        value={selected.name}
+        icon={selected && <AccountIcon account={selected} />}
+        value={selected ? accountName(selected, language) : t('Выбрать')}
         onClick={() => setOpen(true)}
       />
-      <BottomSheet open={open} title="Выбрать счёт" onClose={close}>
+      <BottomSheet open={open} title={t('Выбрать счёт')} size="picker" onClose={close}>
         <button
           type="button"
-          className={styles.add}
-          disabled
-          title="Добавление счетов появится позже"
+          className={drawerStyles.action}
+          disabled={!onAddAccount}
+          onClick={() => {
+            close()
+            onAddAccount?.()
+          }}
         >
-          + Добавить счёт
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          {t('Добавить счёт')}
         </button>
         <div className={styles.list} role="radiogroup" aria-label={label}>
           {accounts.map((account) => {
-            const isSelected = account.id === selected.id
+            const isSelected = account.id === selected?.id
             return (
               <button
                 key={account.id}
@@ -58,8 +67,8 @@ export function AccountField({ label, accounts, selected, onSelect }: AccountFie
               >
                 <AccountIcon account={account} size="large" />
                 <span className={styles.details}>
-                  <span className={styles.name}>{account.name}</span>
-                  <span className={styles.balance}>{formatBalance(account.balance)}</span>
+                  <span className={styles.name}>{accountName(account, language)}</span>
+                  <span className={styles.balance}>{formatMoney(account.balanceMinor, account.currency, language)}</span>
                 </span>
                 {isSelected && (
                   <span className={styles.dot} aria-hidden="true">

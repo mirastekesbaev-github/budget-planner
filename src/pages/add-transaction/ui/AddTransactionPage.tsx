@@ -1,11 +1,14 @@
+import { useI18n } from '@/shared/lib/i18n'
 import { useState } from 'react'
+import { SAMPLE_ACCOUNTS, parseMinor, withCurrency } from '@/entities/accounts'
+import type { Account, DefaultCurrency, TransactionDraft } from '@/entities/accounts'
 import { applyKey, formatAmount, isPositiveAmount } from '@/shared/lib/amount-input'
+import { toDay } from '@/shared/lib/calendar-day'
 import { Keypad } from '@/shared/ui/keypad'
 import { Monogram } from '@/shared/ui/monogram'
 import { PickerField } from '@/shared/ui/picker-field'
 import { SegmentedControl, type SegmentedOption } from '@/shared/ui/segmented-control'
-import { SAMPLE_ACCOUNTS, type Account } from '../model/account'
-import { EXPENSE_CATEGORIES, type Category } from '../model/category'
+import { EXPENSE_CATEGORIES, type Category } from '@/entities/expense-categories'
 import { AccountField } from './AccountField'
 import styles from './AddTransactionPage.module.css'
 import { CategoryField } from './CategoryField'
@@ -27,41 +30,88 @@ function amountFontSize(text: string): string {
 }
 
 /** Screen for entering a new expense, income or transfer. */
-export function AddTransactionPage() {
-  const [type, setType] = useState<TransactionType>('expense')
+type AddTransactionPageProps = {
+  accounts?: readonly Account[]
+  defaultCurrency?: DefaultCurrency
+  hidden?: boolean
+  transactionType?: TransactionType
+  onTypeChange?: (type: TransactionType) => void
+  onAddAccount?: () => void
+  onSave?: (draft: TransactionDraft) => Promise<void>
+}
+
+export function AddTransactionPage({
+  accounts = SAMPLE_ACCOUNTS, defaultCurrency = 'KZT', hidden, transactionType, onTypeChange, onAddAccount, onSave,
+}: AddTransactionPageProps) {
+  const { language, t } = useI18n()
+  const [localType, setLocalType] = useState<TransactionType>('expense')
+  const type = transactionType ?? localType
   const [amount, setAmount] = useState('')
-  const [account, setAccount] = useState<Account>(SAMPLE_ACCOUNTS[0])
-  const [transferTo, setTransferTo] = useState<Account>(SAMPLE_ACCOUNTS[1])
+  const [accountId, setAccountId] = useState<string>()
+  const [transferToId, setTransferToId] = useState<string>()
   const [category, setCategory] = useState<Category | null>(null)
   const [day, setDay] = useState<string | null>(null)
   const [comment, setComment] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
-  const amountText = `${formatAmount(amount)}\u00a0₸`
-  const canSave = isPositiveAmount(amount)
+  const account = accounts.find(item => item.id === accountId) ?? accounts[0]
+  const destinations = accounts.filter(item => item.currency === account?.currency)
+  const transferTo = destinations.find(item => item.id === transferToId && item.id !== account?.id)
+    ?? destinations.find(item => item.id !== account?.id)
+  const amountText = withCurrency(formatAmount(amount, language), account?.currency ?? defaultCurrency, language)
+  const canSave = Boolean(account && isPositiveAmount(amount) && (type !== 'transfer' || transferTo))
 
   /** Picking the same account on both sides of a transfer swaps them instead. */
   const selectTransferFrom = (next: Account) => {
-    if (next.id === transferTo.id) setTransferTo(account)
-    setAccount(next)
+    if (next.id === transferTo?.id) setTransferToId(account?.id)
+    setAccountId(next.id)
   }
   const selectTransferTo = (next: Account) => {
-    if (next.id === account.id) setAccount(transferTo)
-    setTransferTo(next)
+    if (next.id === account?.id && transferTo) setAccountId(transferTo.id)
+    setTransferToId(next.id)
+  }
+
+  const save = async () => {
+    const amountMinor = parseMinor(amount)
+    if (!account || !amountMinor || !canSave || saving) return
+    setError('')
+    try {
+      if (onSave) {
+        setSaving(true)
+        await onSave({
+          type,
+          accountId: account.id,
+          toId: transferTo?.id,
+          amountMinor,
+          date: (type === 'expense' ? day : null) ?? toDay(new Date()),
+          label: type === 'expense' ? category?.name ?? 'Расход' : 'Доп. доход',
+          comment: type === 'expense' ? comment : '',
+          categoryId: type === 'expense' ? category?.id : undefined,
+        })
+      }
+      setAmount('')
+      setCategory(null)
+      setDay(null)
+      setComment('')
+    } catch (cause) {
+      setError(cause instanceof Error ? t(cause.message) : t('Не удалось сохранить операцию.'))
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
-    <main className={styles.content}>
+    <main className={styles.content} style={hidden ? { display: 'none' } : undefined}>
       <SegmentedControl
-        label="Тип операции"
+        label={t('Тип операции')}
         options={TRANSACTION_TYPES}
         value={type}
-        onChange={setType}
+        onChange={onTypeChange ?? setLocalType}
       />
 
       <section className={styles.amount}>
-        <span className={styles.amountLabel} id="amount-label">
-          Сумма
-        </span>
+        <span className={styles.amountLabel} id="amount-label">{t('Сумма')}{' '}</span>
         <output
           className={styles.amountValue}
           aria-labelledby="amount-label"
@@ -75,10 +125,11 @@ export function AddTransactionPage() {
         {type === 'expense' && (
           <>
             <AccountField
-              label="Счёт списания"
-              accounts={SAMPLE_ACCOUNTS}
+              label={t('Счёт списания')}
+              accounts={accounts}
               selected={account}
-              onSelect={setAccount}
+              onSelect={next => setAccountId(next.id)}
+              onAddAccount={onAddAccount}
             />
             <CategoryField
               categories={EXPENSE_CATEGORIES}
@@ -97,31 +148,34 @@ export function AddTransactionPage() {
         {type === 'income' && (
           <>
             <PickerField
-              label="Категория"
+              label={t('Категория')}
               icon={<Monogram text="+" tone="mint" />}
-              value="Доп. доход"
+              value={t('Доп. доход')}
             />
             <AccountField
-              label="Куда"
-              accounts={SAMPLE_ACCOUNTS}
+              label={t('Куда')}
+              accounts={accounts}
               selected={account}
-              onSelect={setAccount}
+              onSelect={next => setAccountId(next.id)}
+              onAddAccount={onAddAccount}
             />
           </>
         )}
         {type === 'transfer' && (
           <>
             <AccountField
-              label="Откуда"
-              accounts={SAMPLE_ACCOUNTS}
+              label={t('Откуда')}
+              accounts={accounts}
               selected={account}
               onSelect={selectTransferFrom}
+              onAddAccount={onAddAccount}
             />
             <AccountField
-              label="Куда"
-              accounts={SAMPLE_ACCOUNTS}
+              label={t('Куда')}
+              accounts={destinations}
               selected={transferTo}
               onSelect={selectTransferTo}
+              onAddAccount={onAddAccount}
             />
           </>
         )}
@@ -131,17 +185,16 @@ export function AddTransactionPage() {
         <Keypad onKey={(key) => setAmount((prev) => applyKey(prev, key))} />
       </div>
 
+      {error && <p role="alert">{error}</p>}
+      {type === 'transfer' && account && !transferTo && (
+        <p>{t('Для перевода нужны два счёта в одной валюте.')}</p>
+      )}
       <button
         type="button"
         className={styles.save}
-        disabled={!canSave}
-        aria-label="Сохранить операцию"
-        onClick={() => {
-          setAmount('')
-          setCategory(null)
-          setDay(null)
-          setComment('')
-        }}
+        disabled={!canSave || saving}
+        aria-label={t('Сохранить операцию')}
+        onClick={() => { void save() }}
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path

@@ -1,8 +1,9 @@
+import { useI18n } from '@/shared/lib/i18n'
 import type { ReactNode } from 'react'
 import styles from './BottomNav.module.css'
 
 /** A section of the app reachable from {@link BottomNav}. */
-export type Section = 'add' | 'accounts' | 'analytics' | 'settings'
+export type Section = 'add' | 'accounts' | 'limits' | 'analytics' | 'settings'
 
 /** Wraps icon paths in a 22 px outline icon that takes the text colour. */
 function Icon({ children }: { children: ReactNode }) {
@@ -46,6 +47,16 @@ const SECTIONS: readonly { id: Section; label: string; icon: ReactNode }[] = [
     ),
   },
   {
+    id: 'limits',
+    label: 'Лимиты',
+    icon: (
+      <Icon>
+        <path d="M12 3a9 9 0 1 0 9 9h-9z" />
+        <path d="M15 3.5a8 8 0 0 1 5.5 5.5H15z" />
+      </Icon>
+    ),
+  },
+  {
     id: 'analytics',
     label: 'Аналитика',
     icon: (
@@ -71,16 +82,14 @@ const SECTIONS: readonly { id: Section; label: string; icon: ReactNode }[] = [
 export type BottomNavProps = {
   /** The section the user is in. */
   current: Section
+  onNavigate: (section: Section) => void
 }
 
-/**
- * The frosted-glass navigation bar at the bottom of the screen.
- *
- * Only the current section exists so far; the others are shown but disabled.
- */
-export function BottomNav({ current }: BottomNavProps) {
+/** Navigation between the available sections of the app. */
+export function BottomNav({ current, onNavigate }: BottomNavProps) {
+  const { t } = useI18n()
   return (
-    <nav className={styles.nav} aria-label="Разделы">
+    <nav className={current === 'add' ? styles.nav : `${styles.nav} ${styles.solid}`} aria-label={t('Разделы')}>
       {SECTIONS.map(({ id, label, icon }) => {
         const isCurrent = id === current
         return (
@@ -89,10 +98,10 @@ export function BottomNav({ current }: BottomNavProps) {
             type="button"
             className={isCurrent ? `${styles.item} ${styles.current}` : styles.item}
             aria-current={isCurrent ? 'page' : undefined}
-            disabled={!isCurrent}
+            onClick={() => onNavigate(id)}
           >
             {icon}
-            {label}
+            {t(label)}
           </button>
         )
       })}

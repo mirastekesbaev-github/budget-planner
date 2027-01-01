@@ -1,3 +1,4 @@
+import { localeFor, translate, type Language } from '@/shared/lib/i18n'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
@@ -19,13 +20,13 @@ export function toDay(date: Date): string {
  * formatDay('2026-12-29', '2026-12-30') // 'Вчера'
  * formatDay('2026-12-20', '2026-12-30') // '20 декабря'
  */
-export function formatDay(day: string, today: string): string {
+export function formatDay(day: string, today: string, language: Language = 'ru'): string {
   // Both are read as UTC midnight, so clock changes cannot shift the difference.
   const distance = (Date.parse(day) - Date.parse(today)) / DAY_MS
-  if (distance === 0) return 'Сегодня'
-  if (distance === -1) return 'Вчера'
-  if (distance === 1) return 'Завтра'
-  return new Date(day).toLocaleDateString('ru-RU', {
+  if (distance === 0) return translate(language, 'Сегодня')
+  if (distance === -1) return translate(language, 'Вчера')
+  if (distance === 1) return translate(language, 'Завтра')
+  return new Date(day).toLocaleDateString(localeFor[language], {
     day: 'numeric',
     month: 'long',
     year: day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',

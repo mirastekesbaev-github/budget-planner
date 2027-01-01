@@ -13,13 +13,13 @@
  * formatAmount('1234567.5') // '1 234 567,5'
  * formatAmount('12.') // '12,'
  */
-export function formatAmount(amount: string): string {
+export function formatAmount(amount: string, language: 'ru' | 'kk' | 'en' = 'ru'): string {
   if (amount === '') return '0'
 
   const [integerPart, fractionPart] = amount.split('.')
-  const grouped = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
+  const grouped = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, language === 'en' ? ',' : '\u00a0')
 
-  return fractionPart === undefined ? grouped : `${grouped},${fractionPart}`
+  return fractionPart === undefined ? grouped : `${grouped}${language === 'en' ? '.' : ','}${fractionPart}`
 }
 
 /**

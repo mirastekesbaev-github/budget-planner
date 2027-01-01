@@ -1,3 +1,4 @@
+import { useI18n } from '@/shared/lib/i18n'
 import styles from './SegmentedControl.module.css'
 
 /** One option of {@link SegmentedControl}. */
@@ -27,6 +28,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
 }: SegmentedControlProps<T>) {
+  const { t } = useI18n()
   return (
     <div className={styles.control} role="radiogroup" aria-label={label}>
       {options.map((option) => {
@@ -40,7 +42,7 @@ export function SegmentedControl<T extends string>({
             className={selected ? `${styles.option} ${styles.selected}` : styles.option}
             onClick={() => onChange(option.value)}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         )
       })}

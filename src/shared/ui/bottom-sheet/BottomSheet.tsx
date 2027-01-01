@@ -15,10 +15,10 @@ export type BottomSheetProps = {
   /** Accessible name of the sheet; it is not shown. */
   title: string
   /**
-   * How tall the sheet may grow before its content scrolls: `full` is the whole screen,
-   * `medium` leaves the top of the page visible.
+   * `full` grows with the content up to the screen height.
+   * `picker` gives account and category pickers the same height.
    */
-  size?: 'full' | 'medium'
+  size?: 'full' | 'picker'
   /** Called when the user taps outside, swipes the sheet down or presses Escape. */
   onClose: () => void
   children: ReactNode
@@ -185,7 +185,7 @@ function Sheet({ closing, title, size, onClose, onClosed, children }: SheetProps
     <div className={styles.backdrop} onClick={() => onCloseRef.current()}>
       <div
         ref={panelRef}
-        className={size === 'medium' ? `${styles.panel} ${styles.medium}` : styles.panel}
+        className={size === 'picker' ? `${styles.panel} ${styles.picker}` : styles.panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}

@@ -1,6 +1,6 @@
 .nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   height: 60px;
   padding: 5px;
@@ -27,12 +27,12 @@
   justify-content: center;
   min-width: 0;
   height: 50px;
-  padding: 0 4px;
+  padding: 0 1px;
   border: 0;
   border-radius: 25px;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: clamp(8px, 2.5vw, 10px);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -48,4 +48,11 @@
 .current {
   background: rgba(207, 240, 235, 0.68);
   color: var(--color-accent);
+}
+
+.nav.solid {
+  background: var(--color-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

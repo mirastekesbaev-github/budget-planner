@@ -1,6 +1,8 @@
+import { useI18n } from '@/shared/lib/i18n'
 import { useRef } from 'react'
-import { formatDay, toDay } from '../model/day'
+import { formatDay, toDay } from '@/shared/lib/calendar-day'
 import styles from './DetailsFields.module.css'
+import drawerStyles from './DrawerAction.module.css'
 
 /** Props of {@link DetailsFields}. */
 export type DetailsFieldsProps = {
@@ -18,21 +20,16 @@ export type DetailsFieldsProps = {
  * <DetailsFields day={day} onDayChange={setDay} comment={comment} onCommentChange={setComment} />
  */
 export function DetailsFields({ day, onDayChange, comment, onCommentChange }: DetailsFieldsProps) {
+  const { language, t } = useI18n()
   const dayInputRef = useRef<HTMLInputElement>(null)
   const today = toDay(new Date())
-  const dayText = formatDay(day ?? today, today)
+  const dayText = formatDay(day ?? today, today, language)
 
   return (
     <div className={styles.fields}>
-      <div className={styles.day}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+      <div className={`${drawerStyles.action} ${styles.day}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
         </svg>
         <span aria-hidden="true">{dayText}</span>
         {/*
@@ -46,7 +43,7 @@ export function DetailsFields({ day, onDayChange, comment, onCommentChange }: De
           ref={dayInputRef}
           type="date"
           className={styles.dayInput}
-          aria-label={`Дата: ${dayText}`}
+          aria-label={t('Дата: {0}', dayText)}
           onChange={(event) => {
             const { value } = event.target
             onDayChange(value === '' || value === today ? null : value)
@@ -66,11 +63,11 @@ export function DetailsFields({ day, onDayChange, comment, onCommentChange }: De
         />
       </div>
       <label className={styles.comment}>
-        <span className={styles.commentLabel}>Комментарий</span>
+        <span className={styles.commentLabel}>{t('Комментарий')}</span>
         <textarea
           className={styles.commentInput}
           rows={2}
-          placeholder="Добавить комментарий"
+          placeholder={t('Добавить комментарий')}
           autoComplete="off"
           value={comment}
           onChange={(event) => onCommentChange(event.target.value)}

@@ -1,8 +1,9 @@
+import { useI18n } from '@/shared/lib/i18n'
 import { useCallback, useState, type ReactNode } from 'react'
 import { BottomSheet } from '@/shared/ui/bottom-sheet'
 import { CategoryIcon } from '@/shared/ui/category-icon'
 import { PickerField } from '@/shared/ui/picker-field'
-import type { Category } from '../model/category'
+import type { Category } from '@/entities/expense-categories'
 import styles from './CategoryField.module.css'
 
 /** Props of {@link CategoryField}. */
@@ -22,21 +23,22 @@ export type CategoryFieldProps = {
  * <CategoryField categories={EXPENSE_CATEGORIES} selected={category} onSelect={setCategory} />
  */
 export function CategoryField({ categories, selected, onSelect, children }: CategoryFieldProps) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
 
   return (
     <>
       <PickerField
-        label="Категория"
+        label={t('Категория')}
         icon={selected && <CategoryIcon icon={selected.id} />}
-        value={selected?.name ?? 'Выбрать'}
+        value={t(selected?.name ?? 'Выбрать')}
         onClick={() => setOpen(true)}
       />
-      <BottomSheet open={open} title="Выбрать категорию" size="medium" onClose={close}>
+      <BottomSheet open={open} title={t('Выбрать категорию')} size="picker" onClose={close}>
         <div>
           {children && <div className={styles.top}>{children}</div>}
-          <div className={styles.grid} role="radiogroup" aria-label="Категория">
+          <div className={styles.grid} role="radiogroup" aria-label={t('Категория')}>
             {categories.map((category) => (
               <button
                 key={category.id}
@@ -50,7 +52,7 @@ export function CategoryField({ categories, selected, onSelect, children }: Cate
                 }}
               >
                 <CategoryIcon icon={category.id} size="large" />
-                <span className={styles.name}>{category.name}</span>
+                <span className={styles.name}>{t(category.name)}</span>
               </button>
             ))}
           </div>

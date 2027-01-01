@@ -1,3 +1,4 @@
+import { useI18n } from '@/shared/lib/i18n'
 import type { AmountKey } from '@/shared/lib/amount-input'
 import styles from './Keypad.module.css'
 
@@ -38,6 +39,7 @@ export type KeypadProps = {
  * <Keypad onKey={(key) => setAmount((amount) => applyKey(amount, key))} />
  */
 export function Keypad({ onKey }: KeypadProps) {
+  const { language, t } = useI18n()
   return (
     <div className={styles.keypad}>
       {KEYS.map((key) => (
@@ -45,10 +47,10 @@ export function Keypad({ onKey }: KeypadProps) {
           key={key}
           type="button"
           className={styles.key}
-          aria-label={key === 'backspace' ? 'Стереть' : key === '.' ? 'Запятая' : undefined}
+          aria-label={key === 'backspace' ? t('Стереть') : key === '.' ? t('Запятая') : undefined}
           onClick={() => onKey(key)}
         >
-          {key === 'backspace' ? <EraseIcon /> : key === '.' ? ',' : key}
+          {key === 'backspace' ? <EraseIcon /> : key === '.' ? language === 'en' ? '.' : ',' : key}
         </button>
       ))}
     </div>

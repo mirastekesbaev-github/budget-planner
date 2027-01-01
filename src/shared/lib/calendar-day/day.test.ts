@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDay, toDay } from './day'
+import { formatDay, toDay } from './index'
 
 describe('toDay', () => {
   it('uses the local day, not the UTC one', () => {

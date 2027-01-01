@@ -45,3 +45,8 @@ export const EXPENSE_CATEGORIES: readonly Category[] = [
   { id: 'crypto', name: 'Криптовалюта' },
   { id: 'other', name: 'Прочие расходы' },
 ]
+
+export function findExpenseCategory(id: string | undefined, label: string): Category | undefined {
+  return id ? EXPENSE_CATEGORIES.find(category => category.id === id)
+    : EXPENSE_CATEGORIES.find(category => category.name === label)
+}

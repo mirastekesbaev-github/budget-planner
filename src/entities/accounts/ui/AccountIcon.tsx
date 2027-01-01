@@ -4,7 +4,7 @@ import type { Account } from '../model/account'
 
 /** Props of {@link AccountIcon}. */
 export type AccountIconProps = {
-  account: Account
+  account: Pick<Account, 'icon'>
   size?: 'small' | 'large'
 }
 
