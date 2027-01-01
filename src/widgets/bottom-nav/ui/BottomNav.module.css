@@ -56,3 +56,14 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+:global([data-theme='dark']) .nav {
+  background: var(--color-surface-muted);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:global([data-theme='dark']) .current {
+  background: var(--color-accent-soft);
+}

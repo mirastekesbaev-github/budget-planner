@@ -61,16 +61,16 @@ export function accountName(account: Account, language: Language): string {
   return account.id === 'cash' && account.name === 'Наличные' ? translate(language, account.name) : account.name
 }
 
-export function formatBalance(balance: number, currency: Currency = 'KZT', language: Language = 'ru'): string {
+export function formatBalance(balance: number, currency: Currency = 'KZT', language: Language = 'ru', showDecimals = true): string {
   const amount = new Intl.NumberFormat(localeFor[language], {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: showDecimals ? 2 : 0,
+    maximumFractionDigits: showDecimals ? 2 : 0,
   }).format(balance)
   return withCurrency(amount, currency, language)
 }
 
-export function formatMoney(minor: number, currency: Currency, language: Language = 'ru'): string {
-  return formatBalance(minor / 100, currency, language)
+export function formatMoney(minor: number, currency: Currency, language: Language = 'ru', showDecimals = true): string {
+  return formatBalance(minor / 100, currency, language, showDecimals)
 }
 
 /** Convert typed amounts to minor units without floating-point multiplication. */

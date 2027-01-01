@@ -53,7 +53,7 @@ function EmptyState({ tab, onAdd }: { tab: Tab; onAdd: (kind: 'expense' | 'incom
 export function AnalyticsPage({ ledger, defaultCurrency, onAdd }: {
   ledger: Ledger; defaultCurrency: DefaultCurrency; onAdd: (kind: 'expense' | 'income') => void
 }) {
-  const { language, locale, t } = useI18n()
+  const { language, locale, showDecimals, t } = useI18n()
   const [month, setMonth] = useState(() => toDay(new Date()).slice(0, 7))
   const [pickerYear, setPickerYear] = useState(() => Number(month.slice(0, 4)))
   const [currency, setCurrency] = useState<Currency>(defaultCurrency)
@@ -72,13 +72,13 @@ export function AnalyticsPage({ ledger, defaultCurrency, onAdd }: {
   const previous = tab === 'transactions' ? 0 : reportFor(operationsForMonth(ledger, previousMonth, currency), tab, previousMonth).total
   const categories = [...summary.categories].sort(sort === 'amount'
     ? (a, b) => b.total - a.total
-    : (a, b) => t(a.name).localeCompare(t(b.name), locale))
+    : (a, b) => (a.customName ? a.name : t(a.name)).localeCompare(b.customName ? b.name : t(b.name), locale))
   const days = daysInMonth(month)
   const names = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const monthNames = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' })
   const range = capitalize(names.format(new Date(`${month}-01T00:00:00Z`)))
   const isDetail = Boolean(category || operation)
-  const money = (value: number) => formatMoney(value, currency, language)
+  const money = (value: number) => formatMoney(value, currency, language, showDecimals)
   const currencies = CURRENCIES.filter(code => code !== 'EUR' || ledger.accounts.some(account => account.currency === code))
 
   function selectMonth(value: string) {
@@ -95,7 +95,7 @@ export function AnalyticsPage({ ledger, defaultCurrency, onAdd }: {
             else setCategory(null)
           }}>‹</button>
         )}
-        <h1>{t(operation?.name ?? category?.name ?? 'Аналитика')}</h1>
+        <h1>{operation?.customName ? operation.name : category?.customName && !operation ? category.name : t(operation?.name ?? category?.name ?? 'Аналитика')}</h1>
         {!isDetail && (
           <select className={styles.currency} aria-label={t('Валюта отчёта')} value={currency} onChange={event => setCurrency(event.target.value as Currency)}>
             {currencies.map(value => <option key={value}>{value}</option>)}
@@ -120,7 +120,7 @@ export function AnalyticsPage({ ledger, defaultCurrency, onAdd }: {
           <>
             <section className={styles.detailHero} aria-label={t('Сумма операции')}>
               <span>{operation.kind === 'transfer' ? t('Сумма перевода') : t('Сумма операции')}</span>
-              <strong>{operationAmount(operation, currency, language)}</strong>
+              <strong>{operationAmount(operation, currency, language, showDecimals)}</strong>
             </section>
             <Statistics title={t('Детали операции')}>
               <Metric label={t('Дата')}>{new Date(operation.date).toLocaleDateString(locale, { timeZone: 'UTC' })}</Metric>
@@ -175,7 +175,7 @@ export function AnalyticsPage({ ledger, defaultCurrency, onAdd }: {
                     <li key={item.key}>
                       <button type="button" className={styles.row} onClick={() => setCategory(item)}>
                         {item.icon ? <CategoryIcon icon={item.icon} size="large" /> : <span className={styles.marker} aria-hidden="true">{tab === 'income' ? '+' : '−'}</span>}
-                        <span className={styles.rowLabel}><strong>{t(item.name)}</strong><small>{t('Операций:')}{' '}{item.operations.length}</small></span>
+                        <span className={styles.rowLabel}><strong>{item.customName ? item.name : t(item.name)}</strong><small>{t('Операций:')}{' '}{item.operations.length}</small></span>
                         <span className={styles.rowLabelRight}><strong>{money(item.total)}</strong><small>{formatShare(item.total, summary.total, language)}</small></span>
                         <span aria-hidden="true">›</span>
                       </button>

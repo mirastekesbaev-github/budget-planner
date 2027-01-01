@@ -10,7 +10,7 @@ export function OperationHistory({ operations, currency, onOpen }: {
   currency: Currency
   onOpen: (operation: Operation) => void
 }) {
-  const { language, t } = useI18n()
+  const { language, showDecimals, t } = useI18n()
   const dates = new Map<string, Operation[]>()
   for (const operation of operations) {
     const items = dates.get(operation.date) ?? []
@@ -32,11 +32,11 @@ export function OperationHistory({ operations, currency, onOpen }: {
                     ? <AccountIcon account={operation.account} size="large" />
                     : <span className={styles.marker} aria-hidden="true">↔</span>}
                   <span className={styles.rowLabel}>
-                    <strong>{t(operation.name)}</strong>
+                    <strong>{operation.customName ? operation.name : t(operation.name)}</strong>
                     <small>{operationAccountLabel(operation, language)}{operation.comment && ` · ${operation.comment}`}</small>
                   </span>
                   <span className={operation.amountMinor > 0 && operation.kind !== 'transfer' ? styles.positive : styles.value}>
-                    {operationAmount(operation, currency, language)}
+                    {operationAmount(operation, currency, language, showDecimals)}
                   </span>
                 </button>
               </li>

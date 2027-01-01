@@ -20,9 +20,11 @@ export function translate(language: Language, source: string, ...values: (string
 }
 
 export const LanguageContext = createContext<Language>('ru')
+export const DecimalsContext = createContext(true)
 
 export function useI18n() {
   const language = useContext(LanguageContext)
   const t: Translate = (source, ...values) => translate(language, source, ...values)
-  return { language, locale: localeFor[language], t }
+  const showDecimals = useContext(DecimalsContext)
+  return { language, locale: localeFor[language], t, showDecimals }
 }

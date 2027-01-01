@@ -1,6 +1,6 @@
 import { entryKind } from '@/entities/accounts'
 import type { BudgetLimits, Ledger, LimitPeriod } from '@/entities/accounts'
-import { findExpenseCategory } from '@/entities/expense-categories'
+import { findCategory } from '@/entities/expense-categories'
 
 export const DEFAULT_LIMITS: BudgetLimits = {
   period: 'month',
@@ -47,7 +47,7 @@ export function expenseProgress(ledger: Ledger, bounds: { start: string; end: st
     if (entryKind(entry) !== 'expense') continue
     const spent = -entry.amountMinor
     total += spent
-    const category = entry.categoryId ?? findExpenseCategory(undefined, entry.label)?.id
+    const category = entry.categoryId ?? findCategory('expense', undefined, entry.label)?.id
     if (category) categories.set(category, (categories.get(category) ?? 0) + spent)
   }
   return { total, categories }

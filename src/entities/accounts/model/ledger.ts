@@ -1,6 +1,7 @@
 import { SAMPLE_ACCOUNTS, type Account, type AccountDetails, type Currency } from './account'
 import type { DefaultCurrency } from './account'
 import type { Language } from '@/shared/lib/i18n'
+import type { CategorySetting } from '@/shared/lib/category-settings'
 
 export type TransactionDraft = {
   type: 'expense' | 'income' | 'transfer'
@@ -47,11 +48,14 @@ export type Ledger = {
   entries: readonly LedgerEntry[]
   limits?: BudgetLimits
   preferences?: AppPreferences
+  categories?: readonly CategorySetting[]
 }
 
 export type AppPreferences = {
   language: Language
   defaultCurrency: DefaultCurrency
+  theme?: 'system' | 'light' | 'dark'
+  showDecimals?: boolean
 }
 
 export const DEFAULT_PREFERENCES: AppPreferences = { language: 'ru', defaultCurrency: 'KZT' }

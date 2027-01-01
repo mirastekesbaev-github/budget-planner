@@ -23,7 +23,7 @@ export type AccountFieldProps = {
  * <AccountField label="Откуда" accounts={accounts} selected={from} onSelect={setFrom} />
  */
 export function AccountField({ label, accounts, selected, onSelect, onAddAccount }: AccountFieldProps) {
-  const { language, t } = useI18n()
+  const { language, showDecimals, t } = useI18n()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
 
@@ -68,7 +68,7 @@ export function AccountField({ label, accounts, selected, onSelect, onAddAccount
                 <AccountIcon account={account} size="large" />
                 <span className={styles.details}>
                   <span className={styles.name}>{accountName(account, language)}</span>
-                  <span className={styles.balance}>{formatMoney(account.balanceMinor, account.currency, language)}</span>
+                  <span className={styles.balance}>{formatMoney(account.balanceMinor, account.currency, language, showDecimals)}</span>
                 </span>
                 {isSelected && (
                   <span className={styles.dot} aria-hidden="true">

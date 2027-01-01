@@ -9,7 +9,7 @@ const COLORS = ['#007b73', '#b98128', '#4883a9', '#8c67a9', '#a9bec2']
 export function WeeklyChart({ weeks, days, currency }: {
   weeks: readonly number[]; days: number; currency: Currency
 }) {
-  const { language, t } = useI18n()
+  const { language, showDecimals, t } = useI18n()
   const [selected, setSelected] = useState<number>()
   const max = Math.max(...weeks, 1)
   const label = (index: number) => `${index * 7 + 1}–${Math.min(days, (index + 1) * 7)}`
@@ -20,7 +20,7 @@ export function WeeklyChart({ weeks, days, currency }: {
           <button
             key={index}
             type="button"
-            aria-label={`${label(index)}: ${formatMoney(amount, currency, language)}`}
+            aria-label={`${label(index)}: ${formatMoney(amount, currency, language, showDecimals)}`}
             aria-pressed={selected === index}
             onClick={() => setSelected(index)}
           >
@@ -32,7 +32,7 @@ export function WeeklyChart({ weeks, days, currency }: {
         ))}
       </div>
       {selected !== undefined && selected < weeks.length && (
-        <p className={styles.note} role="status">{label(selected)} · {formatMoney(weeks[selected], currency, language)}</p>
+        <p className={styles.note} role="status">{label(selected)} · {formatMoney(weeks[selected], currency, language, showDecimals)}</p>
       )}
     </div>
   )
@@ -42,9 +42,9 @@ export function ShareChart({ categories, total }: { categories: readonly ReportC
   const { language, t } = useI18n()
   const sorted = [...categories].sort((a, b) => b.total - a.total)
   const top = sorted.slice(0, 4)
-  const portions = top.map(({ key, name, total }) => ({ key, name, total }))
+  const portions = top.map(({ key, name, total, customName }) => ({ key, name, total, customName }))
   const remaining = sorted.slice(4).reduce((sum, category) => sum + category.total, 0)
-  if (remaining) portions.push({ key: 'remaining', name: 'Остальные', total: remaining })
+  if (remaining) portions.push({ key: 'remaining', name: 'Остальные', total: remaining, customName: false })
   let end = 0
   const segments: string[] = []
   for (const [index, portion] of portions.entries()) {
@@ -62,7 +62,7 @@ export function ShareChart({ categories, total }: { categories: readonly ReportC
         {portions.map((portion, index) => (
           <li key={portion.key}>
             <span className={styles.swatch} style={{ background: COLORS[index] }} aria-hidden="true" />
-            <span>{t(portion.name)}</span>
+            <span>{portion.customName ? portion.name : t(portion.name)}</span>
             <strong>{formatShare(portion.total, total, language)}</strong>
           </li>
         ))}

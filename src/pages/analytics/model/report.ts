@@ -1,6 +1,6 @@
 import { accountName, entryKind, formatMoney } from '@/entities/accounts'
 import type { Account, Currency, Ledger, LedgerEntry } from '@/entities/accounts'
-import { findExpenseCategory } from '@/entities/expense-categories'
+import { findCategory } from '@/entities/expense-categories'
 import type { CategoryIconId } from '@/shared/ui/category-icon'
 import { localeFor, translate, type Language } from '@/shared/lib/i18n'
 
@@ -18,19 +18,21 @@ export type Operation = {
   accountLabel: string
   categoryKey: string
   icon?: CategoryIconId
+  customName?: boolean
 }
 
 export type ReportCategory = {
   key: string
   name: string
   icon?: CategoryIconId
+  customName?: boolean
   total: number
   operations: Operation[]
 }
 
-export function operationAmount(operation: Operation, currency: Currency, language: Language = 'ru'): string {
+export function operationAmount(operation: Operation, currency: Currency, language: Language = 'ru', showDecimals = true): string {
   const prefix = operation.kind !== 'transfer' && operation.amountMinor > 0 ? '+' : ''
-  return prefix + formatMoney(operation.amountMinor, currency, language)
+  return prefix + formatMoney(operation.amountMinor, currency, language, showDecimals)
 }
 
 export function operationAccountLabel(operation: Operation, language: Language): string {
@@ -74,11 +76,14 @@ export function operationsForMonth(ledger: Ledger, month: string, currency: Curr
       continue
     }
     const account = accounts.get(entry.accountId)
-    const category = kind === 'expense' ? findExpenseCategory(entry.categoryId, entry.label) : undefined
+    const category = kind === 'expense' || kind === 'income'
+      ? findCategory(kind, entry.categoryId, entry.label, ledger.categories)
+      : undefined
     const name = category?.name ?? entry.label
     operations.push({
       id: entry.id, kind, date: entry.date, amountMinor: entry.amountMinor, name, comment: entry.comment,
-      account, accountLabel: account?.name ?? 'Счёт', categoryKey: category?.id ?? name, icon: category?.id,
+      account, accountLabel: account?.name ?? 'Счёт', categoryKey: category?.id ?? name,
+      icon: category?.icon, customName: category?.customName,
     })
   }
   for (const [id, group] of transfers) {
@@ -110,7 +115,7 @@ export function reportFor(operations: readonly Operation[], kind: 'expense' | 'i
     total += amount
     const key = operation.categoryKey
     const group = groups.get(key) ?? {
-      key, name: operation.name, icon: operation.icon, total: 0, operations: [],
+      key, name: operation.name, icon: operation.icon, customName: operation.customName, total: 0, operations: [],
     }
     group.total += amount
     group.operations.push(operation)

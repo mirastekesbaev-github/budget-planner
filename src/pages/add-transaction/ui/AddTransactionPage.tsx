@@ -4,11 +4,10 @@ import { SAMPLE_ACCOUNTS, parseMinor, withCurrency } from '@/entities/accounts'
 import type { Account, DefaultCurrency, TransactionDraft } from '@/entities/accounts'
 import { applyKey, formatAmount, isPositiveAmount } from '@/shared/lib/amount-input'
 import { toDay } from '@/shared/lib/calendar-day'
+import type { CategorySetting } from '@/shared/lib/category-settings'
 import { Keypad } from '@/shared/ui/keypad'
-import { Monogram } from '@/shared/ui/monogram'
-import { PickerField } from '@/shared/ui/picker-field'
 import { SegmentedControl, type SegmentedOption } from '@/shared/ui/segmented-control'
-import { EXPENSE_CATEGORIES, type Category } from '@/entities/expense-categories'
+import { configuredCategories } from '@/entities/expense-categories'
 import { AccountField } from './AccountField'
 import styles from './AddTransactionPage.module.css'
 import { CategoryField } from './CategoryField'
@@ -33,6 +32,7 @@ function amountFontSize(text: string): string {
 type AddTransactionPageProps = {
   accounts?: readonly Account[]
   defaultCurrency?: DefaultCurrency
+  categorySettings?: readonly CategorySetting[]
   hidden?: boolean
   transactionType?: TransactionType
   onTypeChange?: (type: TransactionType) => void
@@ -41,7 +41,7 @@ type AddTransactionPageProps = {
 }
 
 export function AddTransactionPage({
-  accounts = SAMPLE_ACCOUNTS, defaultCurrency = 'KZT', hidden, transactionType, onTypeChange, onAddAccount, onSave,
+  accounts = SAMPLE_ACCOUNTS, defaultCurrency = 'KZT', categorySettings, hidden, transactionType, onTypeChange, onAddAccount, onSave,
 }: AddTransactionPageProps) {
   const { language, t } = useI18n()
   const [localType, setLocalType] = useState<TransactionType>('expense')
@@ -49,13 +49,19 @@ export function AddTransactionPage({
   const [amount, setAmount] = useState('')
   const [accountId, setAccountId] = useState<string>()
   const [transferToId, setTransferToId] = useState<string>()
-  const [category, setCategory] = useState<Category | null>(null)
+  const [expenseCategoryId, setExpenseCategoryId] = useState<string>()
+  const [incomeCategoryId, setIncomeCategoryId] = useState<string>()
   const [day, setDay] = useState<string | null>(null)
   const [comment, setComment] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   const account = accounts.find(item => item.id === accountId) ?? accounts[0]
+  const expenseCategories = configuredCategories('expense', categorySettings).filter(item => !item.hidden)
+  const incomeCategories = configuredCategories('income', categorySettings).filter(item => !item.hidden)
+  const expenseCategory = expenseCategories.find(item => item.id === expenseCategoryId) ?? null
+  const incomeCategory = incomeCategories.find(item => item.id === (incomeCategoryId ?? 'extra-income')) ?? null
+  const category = type === 'expense' ? expenseCategory : type === 'income' ? incomeCategory : null
   const destinations = accounts.filter(item => item.currency === account?.currency)
   const transferTo = destinations.find(item => item.id === transferToId && item.id !== account?.id)
     ?? destinations.find(item => item.id !== account?.id)
@@ -85,13 +91,14 @@ export function AddTransactionPage({
           toId: transferTo?.id,
           amountMinor,
           date: (type === 'expense' ? day : null) ?? toDay(new Date()),
-          label: type === 'expense' ? category?.name ?? 'Расход' : 'Доп. доход',
+          label: category?.name ?? (type === 'expense' ? 'Расход' : 'Доход'),
           comment: type === 'expense' ? comment : '',
-          categoryId: type === 'expense' ? category?.id : undefined,
+          categoryId: category?.id,
         })
       }
       setAmount('')
-      setCategory(null)
+      setExpenseCategoryId(undefined)
+      setIncomeCategoryId(undefined)
       setDay(null)
       setComment('')
     } catch (cause) {
@@ -132,9 +139,9 @@ export function AddTransactionPage({
               onAddAccount={onAddAccount}
             />
             <CategoryField
-              categories={EXPENSE_CATEGORIES}
-              selected={category}
-              onSelect={setCategory}
+              categories={expenseCategories}
+              selected={expenseCategory}
+              onSelect={item => setExpenseCategoryId(item.id)}
             >
               <DetailsFields
                 day={day}
@@ -147,10 +154,10 @@ export function AddTransactionPage({
         )}
         {type === 'income' && (
           <>
-            <PickerField
-              label={t('Категория')}
-              icon={<Monogram text="+" tone="mint" />}
-              value={t('Доп. доход')}
+            <CategoryField
+              categories={incomeCategories}
+              selected={incomeCategory}
+              onSelect={item => setIncomeCategoryId(item.id)}
             />
             <AccountField
               label={t('Куда')}

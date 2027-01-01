@@ -2,9 +2,10 @@ import { useI18n } from '@/shared/lib/i18n'
 import { useState } from 'react'
 import {
   AccountIcon, accountName, addAccount, canChangeCurrency, correctBalance, deleteAccount, editAccount,
-  formatMoney, moveAccount, parseMinor, recordTransaction, setAccountFlag,
+  entryKind, formatMoney, moveAccount, parseMinor, recordTransaction, setAccountFlag,
 } from '@/entities/accounts'
 import type { Account, Currency, DefaultCurrency, Ledger, SaveLedger } from '@/entities/accounts'
+import { findCategory } from '@/entities/expense-categories'
 import { applyKey, formatAmount } from '@/shared/lib/amount-input'
 import { formatDay, toDay } from '@/shared/lib/calendar-day'
 import { BottomSheet } from '@/shared/ui/bottom-sheet'
@@ -38,7 +39,7 @@ type AccountListProps = {
 }
 
 function AccountList({ accounts, open, sorting, busy, move }: AccountListProps) {
-  const { language, t } = useI18n()
+  const { language, showDecimals, t } = useI18n()
   return (
     <ul className={styles.list}>
       {accounts.map((account, index) => (
@@ -46,7 +47,7 @@ function AccountList({ accounts, open, sorting, busy, move }: AccountListProps) 
           <button type="button" className={styles.rowButton} onClick={() => open(account.id)} disabled={sorting}>
             <AccountIcon account={account} size="large" />
             <span className={styles.rowName}>{accountName(account, language)}</span>
-            <span className={styles.rowAmount}>{formatMoney(account.balanceMinor, account.currency, language)}</span>
+            <span className={styles.rowAmount}>{formatMoney(account.balanceMinor, account.currency, language, showDecimals)}</span>
             {!sorting && <span className={styles.chevron} aria-hidden="true">›</span>}
           </button>
           {sorting && (
@@ -108,7 +109,7 @@ function enterAmount(value: string, key: string): string {
 }
 
 export function AccountsPage({ ledger, route, onRoute, save, newId, defaultCurrency, onCreateDone, onCreateCancel }: AccountsPageProps) {
-  const { language, t } = useI18n()
+  const { language, showDecimals, t } = useI18n()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [showArchive, setShowArchive] = useState(false)
@@ -159,7 +160,7 @@ export function AccountsPage({ ledger, route, onRoute, save, newId, defaultCurre
       <div className={styles.overview}>
         <section className={styles.hero} aria-label={t('Общий баланс')}>
           <p>{t('Общий баланс')}</p>
-          {[...totals].map(([currency, minor]) => <strong key={currency}>{formatMoney(minor, currency, language)}</strong>)}
+          {[...totals].map(([currency, minor]) => <strong key={currency}>{formatMoney(minor, currency, language, showDecimals)}</strong>)}
           <small>{t('Сумма активных счетов, включённых в общий баланс')}</small>
         </section>
         <h2 className={styles.subheading}>{t('Активные счета')}</h2>
@@ -185,7 +186,7 @@ export function AccountsPage({ ledger, route, onRoute, save, newId, defaultCurre
       <>
         <section className={styles.hero} aria-label={t('Текущий баланс')}>
           <div className={styles.heroLabel}><p>{t('Текущий баланс')}</p><AccountIcon account={item} /></div>
-          <strong>{formatMoney(item.balanceMinor, item.currency, language)}</strong>
+          <strong>{formatMoney(item.balanceMinor, item.currency, language, showDecimals)}</strong>
           <small>{item.archived ? t('Архивный счёт') : item.currency}</small>
         </section>
         {item.archived ? (
@@ -210,14 +211,19 @@ export function AccountsPage({ ledger, route, onRoute, save, newId, defaultCurre
         <h2 className={styles.subheading}>{t('Операции')}</h2>
         {entries.length ? (
           <ul className={styles.list}>
-            {entries.map(entry => (
+            {entries.map(entry => {
+              const kind = entryKind(entry)
+              const category = kind === 'expense' || kind === 'income' ? findCategory(kind, entry.categoryId, entry.label, ledger.categories) : undefined
+              const name = category?.customName ? category.name : t(category?.name ?? entry.label)
+              return (
               <li key={entry.id} className={styles.entry}>
-                <div><strong>{entry.label.startsWith('Перевод · ') ? t('Перевод · {0}', entry.label.slice('Перевод · '.length)) : t(entry.label)}</strong><small>{formatDay(entry.date, today, language)}{entry.comment && ` · ${entry.comment}`}</small></div>
+                <div><strong>{entry.label.startsWith('Перевод · ') ? t('Перевод · {0}', entry.label.slice('Перевод · '.length)) : name}</strong><small>{formatDay(entry.date, today, language)}{entry.comment && ` · ${entry.comment}`}</small></div>
                 <span className={entry.amountMinor > 0 ? styles.positive : undefined}>
-                  {entry.amountMinor > 0 && '+'}{formatMoney(entry.amountMinor, item.currency, language)}
+                  {entry.amountMinor > 0 && '+'}{formatMoney(entry.amountMinor, item.currency, language, showDecimals)}
                 </span>
               </li>
-            ))}
+              )
+            })}
           </ul>
         ) : <p className={styles.hint}>{t('Операций пока нет.')}</p>}
         <BottomSheet open={sheet !== null} title={sheet === 'delete' ? t('Удалить счёт?') : sheet === 'archive' ? t('Архивировать счёт?') : t('Действия со счётом')} onClose={() => setSheet(null)}>

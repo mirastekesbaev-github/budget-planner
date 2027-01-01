@@ -9,6 +9,11 @@
   --color-segment-bg: #f0f5f6;
   --color-disabled-bg: #eaf0f1;
   --color-backdrop: transparent;
+  --color-accent-ink: #005d57;
+  --color-danger: #a32f3a;
+  --color-danger-bg: #a32f3a;
+  --color-grid: #e3ebed;
+  --color-background-end: #edf8f6;
 
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -21,6 +26,23 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+:root[data-theme='dark'] {
+  --color-text: #e7f3f1;
+  --color-text-muted: #a8bdbd;
+  --color-accent: #72d9ca;
+  --color-accent-soft: #244442;
+  --color-accent-ink: #a0efe3;
+  --color-surface: #1b292d;
+  --color-surface-muted: #223338;
+  --color-amount-bg: #18272d;
+  --color-segment-bg: #283b3f;
+  --color-disabled-bg: #34464a;
+  --color-danger: #ffadb3;
+  --color-danger-bg: #a32f3a;
+  --color-grid: #33474b;
+  --color-background-end: #111d21;
+  color-scheme: dark;
+}
 *,
 *::before,
 *::after {
@@ -34,7 +56,7 @@ body {
 }
 
 body {
-  background: linear-gradient(to bottom, #fff 0%, #fff 80%, #edf8f6 100%) fixed;
+  background: linear-gradient(to bottom, var(--color-surface) 0%, var(--color-surface) 80%, var(--color-background-end) 100%) fixed;
   overscroll-behavior: none;
 }
 

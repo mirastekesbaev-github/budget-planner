@@ -2,7 +2,7 @@ import { useI18n } from '@/shared/lib/i18n'
 import { useState } from 'react'
 import { formatMoney, parseMinor } from '@/entities/accounts'
 import type { BudgetLimits, Ledger, LimitPeriod, SaveLedger } from '@/entities/accounts'
-import { EXPENSE_CATEGORIES } from '@/entities/expense-categories'
+import { configuredCategories, type Category } from '@/entities/expense-categories'
 import { applyKey, formatAmount } from '@/shared/lib/amount-input'
 import { toDay } from '@/shared/lib/calendar-day'
 import { BottomSheet } from '@/shared/ui/bottom-sheet'
@@ -17,10 +17,6 @@ const WEEKDAYS = ['Воскресенье', 'Понедельник', 'Втор�
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
 const MONTH_DAYS = Array.from({ length: 31 }, (_, index) => index + 1)
 const PREVIEW_ORDER = ['groceries', 'transport', 'cafe', 'utilities', 'health', 'gifts', 'leisure', 'coffee']
-const CATEGORY_ORDER = [
-  ...PREVIEW_ORDER.flatMap(id => EXPENSE_CATEGORIES.filter(category => category.id === id)),
-  ...EXPENSE_CATEGORIES.filter(category => !PREVIEW_ORDER.includes(category.id)),
-]
 
 function rangeLabel(bounds: { start: string; end: string }, limits: BudgetLimits, locale: string): string {
   const start = new Date(bounds.start)
@@ -45,7 +41,7 @@ function Progress({ used, limit }: { used: number; limit: number }) {
 
 function LimitEditor({ title, category, initial, period, busy, onBack, onSave }: {
   title: string
-  category?: (typeof EXPENSE_CATEGORIES)[number]
+  category?: Category
   initial: number
   period: LimitPeriod
   busy: boolean
@@ -62,7 +58,7 @@ function LimitEditor({ title, category, initial, period, busy, onBack, onSave }:
         <h1>{title}</h1>
       </header>
       <div className={styles.editor}>
-        {category && <CategoryIcon icon={category.id} size="large" />}
+        {category && <CategoryIcon icon={category.icon} size="large" />}
         <label htmlFor="limit-amount">{period === 'month' ? t('Лимит на месяц') : t('Лимит на неделю')}</label>
         <div className={styles.editorAmount}>
           <input
@@ -100,7 +96,7 @@ type LimitsPageProps = {
 }
 
 export function LimitsPage({ ledger, target, onTarget, save }: LimitsPageProps) {
-  const { language, locale, t } = useI18n()
+  const { language, locale, showDecimals, t } = useI18n()
   const [drawer, setDrawer] = useState<'settings' | 'period' | 'start'>('settings')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -112,8 +108,14 @@ export function LimitsPage({ ledger, target, onTarget, save }: LimitsPageProps) 
   const { total, categories } = expenseProgress(ledger, bounds)
   const amounts = limits.amounts[limits.period]
   const totalLimit = amounts[TOTAL] ?? 0
-  const selected = EXPENSE_CATEGORIES.find(category => category.id === target)
-  const tenge = (amount: number) => formatMoney(amount, 'KZT', language)
+  const categoriesWithSettings = configuredCategories('expense', ledger.categories)
+    .filter(category => !category.hidden || Boolean(amounts[category.id]))
+  const categoryOrder = [
+    ...PREVIEW_ORDER.flatMap(id => categoriesWithSettings.filter(category => category.id === id)),
+    ...categoriesWithSettings.filter(category => !PREVIEW_ORDER.includes(category.id)),
+  ]
+  const selected = categoriesWithSettings.find(category => category.id === target)
+  const tenge = (amount: number) => formatMoney(amount, 'KZT', language, showDecimals)
   const remaining = (spent: number, limit: number) => spent <= limit
     ? t('Осталось {0}', tenge(limit - spent))
     : t('Сверх лимита на {0}', tenge(spent - limit))
@@ -154,7 +156,7 @@ export function LimitsPage({ ledger, target, onTarget, save }: LimitsPageProps) 
       {target ? (
         <LimitEditor
           key={target}
-          title={t(selected?.name ?? 'Общий лимит')}
+          title={selected?.customName ? selected.name : t(selected?.name ?? 'Общий лимит')}
           category={selected}
           initial={amounts[target] ?? 0}
           period={period}
@@ -186,12 +188,12 @@ export function LimitsPage({ ledger, target, onTarget, save }: LimitsPageProps) 
               <h2>{t('По категориям')}</h2><span>{limits.period === 'month' ? t('Месяц') : t('Неделя')} · KZT</span>
             </div>
             <div className={styles.grid}>
-              {CATEGORY_ORDER.map(category => {
+              {categoryOrder.map(category => {
                 const used = categories.get(category.id) ?? 0
                 const limit = amounts[category.id] ?? 0
                 return (
                   <button key={category.id} type="button" className={styles.card} onClick={() => go(category.id)}>
-                    <span className={styles.category}><CategoryIcon icon={category.id} size="large" />{t(category.name)}</span>
+                    <span className={styles.category}><CategoryIcon icon={category.icon} size="large" />{category.customName ? category.name : t(category.name)}</span>
                     {limit ? (
                       <>
                         <span className={used > limit ? styles.warning : styles.progressText}>{t('{0} из {1}', tenge(used), tenge(limit))}</span>

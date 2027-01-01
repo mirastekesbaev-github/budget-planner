@@ -1,14 +1,17 @@
 import type { CategoryIconId } from '@/shared/ui/category-icon'
+import type { CategoryKind, CategorySetting } from '@/shared/lib/category-settings'
 
 /** What money was spent on. */
 export type Category = {
-  /** Also names the category's icon. */
-  id: CategoryIconId
+  id: string
   name: string
+  icon: CategoryIconId
+  customName?: boolean
+  hidden?: boolean
 }
 
 /** Expense categories in the order the picker shows them: everyday ones first. */
-export const EXPENSE_CATEGORIES: readonly Category[] = [
+const EXPENSE_DEFAULTS: readonly { id: CategoryIconId; name: string }[] = [
   { id: 'meals', name: 'Питание' },
   { id: 'cafe', name: 'Кафе / Ресторан' },
   { id: 'fast-food', name: 'ФастФуд' },
@@ -46,7 +49,43 @@ export const EXPENSE_CATEGORIES: readonly Category[] = [
   { id: 'other', name: 'Прочие расходы' },
 ]
 
-export function findExpenseCategory(id: string | undefined, label: string): Category | undefined {
-  return id ? EXPENSE_CATEGORIES.find(category => category.id === id)
-    : EXPENSE_CATEGORIES.find(category => category.name === label)
+
+export const EXPENSE_CATEGORIES: readonly Category[] = EXPENSE_DEFAULTS.map(item => ({ ...item, icon: item.id }))
+
+const INCOME_CATEGORIES: readonly Category[] = [
+  { id: 'salary', name: 'Зарплата', icon: 'deposit' },
+  { id: 'extra-income', name: 'Доп. доход', icon: 'stocks' },
+  { id: 'debt-received', name: 'Получение долга', icon: 'debt-received' },
+]
+
+function defaults(kind: CategoryKind): readonly Category[] {
+  return kind === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES
+}
+
+export function configuredCategories(kind: CategoryKind, settings: readonly CategorySetting[] = []): Category[] {
+  const chosen = new Map(settings.filter(item => item.kind === kind).map(item => [item.id, item]))
+  const items = defaults(kind).map(category => {
+    const change = chosen.get(category.id)
+    chosen.delete(category.id)
+    return {
+      ...category,
+      name: change?.name ?? category.name,
+      icon: change?.icon ?? category.icon,
+      hidden: change?.hidden,
+      customName: change?.name !== undefined,
+    }
+  })
+  for (const change of chosen.values()) {
+    if (change.name && change.icon) items.push({
+      id: change.id, name: change.name, icon: change.icon, hidden: change.hidden, customName: true,
+    })
+  }
+  return items
+}
+
+export function findCategory(
+  kind: CategoryKind, id: string | undefined, label: string, settings?: readonly CategorySetting[],
+): Category | undefined {
+  const original = id ?? defaults(kind).find(category => category.name === label)?.id
+  return original ? configuredCategories(kind, settings).find(category => category.id === original) : undefined
 }

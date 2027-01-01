@@ -31,8 +31,8 @@ export function CategoryField({ categories, selected, onSelect, children }: Cate
     <>
       <PickerField
         label={t('Категория')}
-        icon={selected && <CategoryIcon icon={selected.id} />}
-        value={t(selected?.name ?? 'Выбрать')}
+        icon={selected && <CategoryIcon icon={selected.icon} />}
+        value={selected?.customName ? selected.name : t(selected?.name ?? 'Выбрать')}
         onClick={() => setOpen(true)}
       />
       <BottomSheet open={open} title={t('Выбрать категорию')} size="picker" onClose={close}>
@@ -51,8 +51,8 @@ export function CategoryField({ categories, selected, onSelect, children }: Cate
                   close()
                 }}
               >
-                <CategoryIcon icon={category.id} size="large" />
-                <span className={styles.name}>{t(category.name)}</span>
+                <CategoryIcon icon={category.icon} size="large" />
+                <span className={styles.name}>{category.customName ? category.name : t(category.name)}</span>
               </button>
             ))}
           </div>
